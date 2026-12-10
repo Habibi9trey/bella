@@ -1,0 +1,34 @@
+{% extends "salon/admin/base.html" %}
+{% block title %}{% if obj %}Edit{% else %}Add{% endif %} {{ one }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url back %}"><svg width="20" height="20" aria-hidden="true"><use href="#a-back"/></svg>Back</a>
+<div class="a-head"><h1>{% if obj %}Edit {{ one }}{% else %}Add a {{ one }}{% endif %}</h1>
+{% if kind == "reviews" and not obj %}<p>Only add real reviews from real clients, with their permission.</p>{% endif %}
+{% if obj.is_draft %}<p><span class="draft">Draft wording</span> We wrote this as a starting point. Check it, change anything that isn't right, then save.</p>{% endif %}
+</div>
+<form class="form-card" method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+  {% if kind == "services" %}
+    {% include "salon/admin/_field.html" with f=form.name %}
+    {% include "salon/admin/_field.html" with f=form.description %}
+    <div class="grid-2">
+      {% include "salon/admin/_field.html" with f=form.price %}
+      {% include "salon/admin/_field.html" with f=form.duration %}
+    </div>
+  {% else %}
+    {% for f in form %}{% if f.widget_type != "checkbox" %}{% include "salon/admin/_field.html" %}{% endif %}{% endfor %}
+  {% endif %}
+  {% include "salon/admin/_field.html" with f=form.is_visible %}
+  <div class="save-bar">
+    <a class="btn btn--ghost" href="{% url back %}">Cancel</a>
+    <button class="btn" type="submit">Save</button>
+  </div>
+</form>
+{% if obj %}
+<form method="post" action="{% url 'salon_admin:item_delete' kind obj.pk %}" class="delete-form" data-confirm="Delete this {{ one }}? This can't be undone. To take it off the site for now, use the show switch instead.">
+  {% csrf_token %}
+  <button class="btn btn--ghost" type="submit">Delete {{ one }}</button>
+</form>
+{% endif %}
+{% endblock %}

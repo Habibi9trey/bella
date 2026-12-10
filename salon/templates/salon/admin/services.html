@@ -1,0 +1,20 @@
+{% extends "salon/admin/base.html" %}
+{% block title %}Services{% endblock %}
+{% block content %}
+<div class="a-head">
+  <h1>Services and prices</h1>
+  <a class="btn" href="{% url 'salon_admin:item_new' 'services' %}">+ Add a service</a>
+  <p>Use the arrows to change the order on the site. Changes show on the site as soon as you save.</p>
+</div>
+{% if items %}
+<ul class="stack">
+  {% for item in items %}
+  {% with meta="From "|add:item.price|add:" · about "|add:item.duration %}
+  {% include "salon/admin/_orderable.html" with kind="services" title=item.name first=forloop.first last=forloop.last %}
+  {% endwith %}
+  {% endfor %}
+</ul>
+{% else %}
+<div class="card empty"><p><strong>No services yet.</strong><br>Add your first one and it will appear on the site.</p></div>
+{% endif %}
+{% endblock %}

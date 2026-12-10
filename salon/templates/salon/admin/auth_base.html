@@ -1,0 +1,12 @@
+{% extends "salon/admin/base.html" %}
+{% load static %}
+{% block body_class %}auth-page{% endblock %}
+{% block shell %}
+<main class="auth" id="main">
+  <img class="badge" src="{% static 'salon/img/bellas-primary-color.svg' %}" width="200" height="200" alt="Bella's Hair Braiding">
+  <div class="form-card">
+    {% block card %}{% endblock %}
+  </div>
+  {% block after %}{% endblock %}
+</main>
+{% endblock %}

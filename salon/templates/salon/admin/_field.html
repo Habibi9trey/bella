@@ -1,0 +1,16 @@
+{% if f.widget_type == "checkbox" %}
+<div class="field">
+  <label class="switch"><input type="checkbox" name="{{ f.html_name }}" id="{{ f.id_for_label }}"{% if f.value %} checked{% endif %}><span class="track"></span>{{ f.label }}</label>
+</div>
+{% else %}
+<div class="field{% if f.errors %} has-error{% endif %}">
+  <label for="{{ f.id_for_label }}">{{ f.label }}{% if not f.field.required %} <span class="opt">(optional)</span>{% endif %}</label>
+  {% if f.help_text %}<span class="hint" id="{{ f.id_for_label }}-h">{{ f.help_text }}</span>{% endif %}
+  {% if f.widget_type == "textarea" %}
+  <textarea class="input" name="{{ f.html_name }}" id="{{ f.id_for_label }}" rows="{{ f.field.widget.attrs.rows|default:3 }}"{% if f.field.max_length %} maxlength="{{ f.field.max_length }}"{% endif %}{% if f.help_text or f.errors %} aria-describedby="{% if f.help_text %}{{ f.id_for_label }}-h {% endif %}{% if f.errors %}{{ f.id_for_label }}-e{% endif %}"{% endif %}{% if f.errors %} aria-invalid="true"{% endif %}>{{ f.value|default_if_none:"" }}</textarea>
+  {% else %}
+  <input class="input" type="{{ type|default:f.field.widget.input_type }}" name="{{ f.html_name }}" id="{{ f.id_for_label }}" value="{{ f.value|default_if_none:'' }}"{% if f.field.max_length %} maxlength="{{ f.field.max_length }}"{% endif %}{% if f.field.required %} required{% endif %}{% if autocomplete %} autocomplete="{{ autocomplete }}"{% endif %}{% if f.help_text or f.errors %} aria-describedby="{% if f.help_text %}{{ f.id_for_label }}-h {% endif %}{% if f.errors %}{{ f.id_for_label }}-e{% endif %}"{% endif %}{% if f.errors %} aria-invalid="true"{% endif %}>
+  {% endif %}
+  {% if f.errors %}<span class="error" id="{{ f.id_for_label }}-e">{{ f.errors.0 }}</span>{% endif %}
+</div>
+{% endif %}

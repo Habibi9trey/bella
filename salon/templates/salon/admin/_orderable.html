@@ -1,0 +1,20 @@
+<li class="card svc{% if not item.is_visible %} is-hidden{% endif %}" id="{{ kind }}-{{ item.pk }}">
+  <div class="order">
+    <form method="post" action="{% url 'salon_admin:item_move' kind item.pk 'up' %}">{% csrf_token %}
+      <button class="icon-btn" type="submit" aria-label="Move {{ title }} up"{% if first %} disabled{% endif %}><svg aria-hidden="true"><use href="#a-up"/></svg></button>
+    </form>
+    <form method="post" action="{% url 'salon_admin:item_move' kind item.pk 'down' %}">{% csrf_token %}
+      <button class="icon-btn" type="submit" aria-label="Move {{ title }} down"{% if last %} disabled{% endif %}><svg aria-hidden="true"><use href="#a-down"/></svg></button>
+    </form>
+  </div>
+  <div>
+    <h2>{{ title }}{% if not item.is_visible %} <span class="tag-hidden">Hidden</span>{% endif %}{% if item.is_draft %} <span class="draft">Draft wording</span>{% endif %}</h2>
+    {% if meta %}<div class="meta">{{ meta }}</div>{% endif %}
+  </div>
+  <div class="controls">
+    <form method="post" action="{% url 'salon_admin:item_toggle' kind item.pk %}">{% csrf_token %}
+      <button class="switch switch-btn" type="submit" role="switch" aria-checked="{{ item.is_visible|yesno:'true,false' }}" aria-label="Show {{ title }} on site"><span class="track"></span><span aria-hidden="true">Show on site</span></button>
+    </form>
+    <a class="link-btn" href="{% url 'salon_admin:item_edit' kind item.pk %}">Edit<span class="visually-hidden"> {{ title }}</span></a>
+  </div>
+</li>

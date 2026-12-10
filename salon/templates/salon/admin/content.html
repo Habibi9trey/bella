@@ -1,0 +1,41 @@
+{% extends "salon/admin/base.html" %}
+{% block title %}Questions and reviews{% endblock %}
+{% block content %}
+<div class="a-head"><h1>Questions and reviews</h1></div>
+<nav class="seg" aria-label="Jump to">
+  <a href="#faqs">Questions</a><a href="#reviews">Reviews</a>
+</nav>
+
+<section id="faqs" aria-labelledby="h-faqs">
+  <div class="a-head">
+    <h2 id="h-faqs" class="sub-h">Common questions</h2>
+    <a class="btn" href="{% url 'salon_admin:item_new' 'faqs' %}">+ Add a question</a>
+  </div>
+  <ul class="stack">
+    {% for item in faqs %}
+    {% include "salon/admin/_orderable.html" with kind="faqs" title=item.question meta="" first=forloop.first last=forloop.last %}
+    {% empty %}
+    <li class="card empty"><p><strong>No questions yet.</strong><br>The questions section stays hidden until you add one.</p></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section id="reviews" aria-labelledby="h-rev" style="margin-top:40px">
+  <div class="a-head">
+    <h2 id="h-rev" class="sub-h">Reviews</h2>
+    <a class="btn" href="{% url 'salon_admin:item_new' 'reviews' %}">+ Add a review</a>
+  </div>
+  {% if reviews %}
+  <ul class="stack">
+    {% for item in reviews %}
+    {% include "salon/admin/_orderable.html" with kind="reviews" title=item.first_name meta=item.text|truncatechars:90 first=forloop.first last=forloop.last %}
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="card empty">
+    <div class="circle"><svg aria-hidden="true"><use href="#a-star"/></svg></div>
+    <p><strong>No reviews yet.</strong><br>The Reviews section stays hidden on the site until you add one. Only add real reviews from real clients.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

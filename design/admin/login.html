@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sign in · Bella's admin</title>
+<link rel="icon" href="../assets/bellas-profile-picture-32.png" sizes="32x32">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito:wght@400;700&display=swap">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+<main class="auth">
+  <img class="badge" src="../assets/bellas-primary-color.svg" width="200" alt="Bella's Hair Braiding">
+  <form class="form-card" novalidate>
+    <h1>Welcome back</h1>
+    <p class="sub">Sign in to manage bookings and prices.</p>
+    <div class="field"><label for="l-email">Email</label><input class="input" id="l-email" type="email" autocomplete="username"></div>
+    <div class="field has-error"><label for="l-pw">Password</label>
+      <div class="pw"><input class="input" id="l-pw" type="password" autocomplete="current-password" aria-invalid="true" aria-describedby="l-err"><button type="button" data-show>Show</button></div>
+      <span class="error" id="l-err">That email and password don't match. Try again or reset your password.</span>
+    </div>
+    <button class="btn btn--lg btn--block" type="submit">Sign in</button>
+    <p class="center"><a href="forgot.html">Forgot your password?</a></p>
+  </form>
+  <p class="center" style="font-size:14px;margin-top:16px">After 5 wrong tries, sign-in pauses for 15 minutes.</p>
+</main>
+<script src="../js/admin.js" defer></script>
+</body>
+</html>

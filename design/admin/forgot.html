@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Reset password · Bella's admin</title>
+<link rel="icon" href="../assets/bellas-profile-picture-32.png" sizes="32x32">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito:wght@400;700&display=swap">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+<main class="auth">
+  <img class="badge" src="../assets/bellas-primary-color.svg" width="200" alt="Bella's Hair Braiding">
+  <form class="form-card" novalidate>
+    <h1>Reset your password</h1>
+    <p class="sub">We'll email you a link to set a new one.</p>
+    <div class="field"><label for="f-email">Email</label><input class="input" id="f-email" type="email" autocomplete="username"></div>
+    <button class="btn btn--lg btn--block" type="submit">Send reset link</button>
+    <div class="toast" role="status" style="margin:16px 0 0" hidden data-sent>If that email has an account, a link is on its way.</div>
+    <p class="center"><a href="login.html">Back to sign in</a></p>
+  </form>
+</main>
+<script src="../js/admin.js" defer></script>
+</body>
+</html>

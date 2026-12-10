@@ -1,0 +1,68 @@
+{% extends "salon/admin/base.html" %}
+{% block title %}Business details{% endblock %}
+{% block content %}
+<div class="a-head">
+  <h1>Business details</h1>
+  <p>These show on the site in the Find us section, the footer and the WhatsApp buttons.</p>
+</div>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.errors or hours.total_error_count %}<div class="form-alert" role="alert">Please check the highlighted fields.</div>{% endif %}
+  <section class="form-card" aria-labelledby="h-contact">
+    <h2 id="h-contact">Contact</h2>
+    <div class="grid-2">
+      {% include "salon/admin/_field.html" with f=form.phone type="tel" %}
+      {% include "salon/admin/_field.html" with f=form.whatsapp type="tel" %}
+    </div>
+    {% include "salon/admin/_field.html" with f=form.country_code %}
+    {% include "salon/admin/_field.html" with f=form.email %}
+    {% include "salon/admin/_field.html" with f=form.reply_time %}
+  </section>
+  <section class="form-card" aria-labelledby="h-addr">
+    <h2 id="h-addr">Address</h2>
+    {% include "salon/admin/_field.html" with f=form.address %}
+    <div class="grid-2">
+      {% include "salon/admin/_field.html" with f=form.city %}
+      {% include "salon/admin/_field.html" with f=form.postcode %}
+    </div>
+    {% include "salon/admin/_field.html" with f=form.parking %}
+  </section>
+  <section class="form-card" aria-labelledby="h-hours">
+    <h2 id="h-hours">Opening hours</h2>
+    <p style="font-size:14px">Clients can't pick a closed day in the booking form.</p>
+    {{ hours.management_form }}
+    {% for hf in hours %}
+    {% with day=hf.instance.get_day_display %}
+    <div class="hours-row{% if not hf.is_open.value %} closed{% endif %}">
+      {{ hf.id }}
+      <div class="day"><span id="d-{{ forloop.counter }}">{{ day }}</span>
+        <label class="switch"><input type="checkbox" name="{{ hf.is_open.html_name }}" data-open{% if hf.is_open.value %} checked{% endif %}><span class="track"></span><span>Open<span class="visually-hidden"> on {{ day }}</span></span></label>
+      </div>
+      <div class="times" role="group" aria-labelledby="d-{{ forloop.counter }}">
+        <label class="visually-hidden" for="{{ hf.opens.id_for_label }}">{{ day }} opens</label>
+        <input class="input" type="time" name="{{ hf.opens.html_name }}" id="{{ hf.opens.id_for_label }}" value="{{ hf.opens.value|time:'H:i'|default:hf.opens.value|default_if_none:'' }}">
+        <span>to</span>
+        <label class="visually-hidden" for="{{ hf.closes.id_for_label }}">{{ day }} closes</label>
+        <input class="input" type="time" name="{{ hf.closes.html_name }}" id="{{ hf.closes.id_for_label }}" value="{{ hf.closes.value|time:'H:i'|default:hf.closes.value|default_if_none:'' }}">
+      </div>
+      {% if hf.non_field_errors %}<span class="error" style="display:block">{{ hf.non_field_errors.0 }}</span>{% endif %}
+    </div>
+    {% endwith %}
+    {% endfor %}
+  </section>
+  <section class="form-card" aria-labelledby="h-about">
+    <h2 id="h-about">About you</h2>
+    {% include "salon/admin/_field.html" with f=form.owner_name %}
+    {% include "salon/admin/_field.html" with f=form.about %}
+    {% include "salon/admin/_field.html" with f=form.about_is_draft %}
+  </section>
+  <section class="form-card" aria-labelledby="h-social">
+    <h2 id="h-social">Social links</h2>
+    {% include "salon/admin/_field.html" with f=form.instagram %}
+    {% include "salon/admin/_field.html" with f=form.tiktok %}
+    {% include "salon/admin/_field.html" with f=form.facebook %}
+    {% include "salon/admin/_field.html" with f=form.google_business_url %}
+  </section>
+  <div class="save-bar"><button class="btn" type="submit">Save changes</button></div>
+</form>
+{% endblock %}

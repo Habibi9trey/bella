@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Design board · Bella's Hair Braiding</title>
+<link rel="icon" href="assets/bellas-profile-picture-32.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<style>
+  body { padding: 32px 24px 80px; }
+  header.board { max-width: 1400px; margin: 0 auto 32px; }
+  header.board h1 { color: var(--terracotta); font-size: 34px; line-height: 40px; margin: 12px 0 8px; }
+  header.board img { width: 240px; }
+  .screen { max-width: 1400px; margin: 0 auto 56px; }
+  .screen h2 { font-size: 28px; line-height: 34px; margin-bottom: 4px; }
+  .screen p { max-width: 70ch; }
+  .frames { display: flex; gap: 32px; align-items: flex-start; overflow-x: auto; padding-bottom: 8px; }
+  figure { margin: 0; flex: none; }
+  figcaption { font-weight: 700; margin-bottom: 8px; }
+  figcaption a { margin-left: 8px; }
+  .phone iframe { width: 390px; height: 844px; border: 1px solid var(--cocoa); border-radius: 24px; background: var(--offwhite); }
+  .desk { width: 832px; height: 520px; overflow: hidden; border: 1px solid var(--cocoa); border-radius: 12px; }
+  .desk iframe { width: 1280px; height: 800px; border: 0; transform: scale(.65); transform-origin: 0 0; background: var(--offwhite); }
+</style>
+</head>
+<body>
+<header class="board">
+  <img src="assets/bellas-horizontal-color.svg" width="240" alt="Bella's Hair Braiding">
+  <h1>Design for approval</h1>
+  <p>Each screen at phone width (390 px) and desktop width (1280 px, shown at 65%). The frames are live: scroll, tap and try the booking form. Open any screen on its own to resize it freely.</p>
+</header>
+<main id="board"></main>
+<script>
+const screens = [
+  ['Public page', 'site.html', 'All ten sections, phone first. Reviews are hidden until real reviews exist.'],
+  ['Phone menu open', 'site.html?menu', 'On phones the header shows only the logo and "Book now"; links sit in the menu.'],
+  ['Booking form: "Book this style" + errors', 'site.html#errors', 'A style is preselected and its "from" price and time show at once. Errors appear next to each field in plain words.'],
+  ['Booking form: thank-you screen', 'site.html#thanks', 'Shown after sending, with a WhatsApp link.'],
+  ['Reviews section (later)', 'site.html?reviews#reviews', 'Only appears once the owner adds a real review in the admin area.'],
+  ['Admin: sign in', 'admin/login.html', 'Shown with the wrong-password message.'],
+  ['Admin: reset password', 'admin/forgot.html', ''],
+  ['Admin: booking requests', 'admin/bookings.html', 'Newest first, status per request, one tap to reply on WhatsApp with a pre-filled message. Sample data only.'],
+  ['Admin: services and prices', 'admin/services.html', 'Add, edit, hide (switch) and reorder (arrow buttons work by touch and keyboard).'],
+  ['Admin: edit a service', 'admin/service-edit.html', 'Shown with a missing-price error.'],
+  ['Admin: business details', 'admin/business.html', 'Phone, WhatsApp, email, reply time, address, opening hours and social links.'],
+  ['Admin: questions and reviews', 'admin/content.html', 'FAQ entries and reviews, each with a show/hide switch.'],
+];
+const board = document.getElementById('board');
+for (const [title, src, note] of screens) {
+  const s = document.createElement('section'); s.className = 'screen';
+  s.innerHTML = `<h2>${title}</h2>${note ? `<p>${note}</p>` : ''}
+    <div class="frames">
+      <figure class="phone"><figcaption>390 px <a href="${src}" target="_blank">Open</a></figcaption><iframe loading="lazy" src="${src}" title="${title}, phone"></iframe></figure>
+      <figure><figcaption>1280 px <a href="${src}" target="_blank">Open</a></figcaption><div class="desk"><iframe loading="lazy" src="${src}" title="${title}, desktop" tabindex="-1"></iframe></div></figure>
+    </div>`;
+  board.appendChild(s);
+}
+</script>
+</body>
+</html>

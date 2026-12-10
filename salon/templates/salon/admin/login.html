@@ -1,0 +1,22 @@
+{% extends "salon/admin/auth_base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block card %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <h1>Welcome back</h1>
+  <p class="sub">Sign in to manage bookings and prices.</p>
+  {% if error %}<div class="form-alert" role="alert" id="login-err">{{ error }}</div>{% endif %}
+  {% include "salon/admin/_field.html" with f=form.email autocomplete="username" %}
+  <div class="field{% if form.password.errors %} has-error{% endif %}">
+    <label for="id_password">Password</label>
+    <div class="pw">
+      <input class="input" id="id_password" name="password" type="password" autocomplete="current-password" required{% if form.password.errors %} aria-invalid="true" aria-describedby="id_password-e"{% endif %}>
+      <button type="button" data-show aria-label="Show password">Show</button>
+    </div>
+    {% if form.password.errors %}<span class="error" id="id_password-e">{{ form.password.errors.0 }}</span>{% endif %}
+  </div>
+  <button class="btn btn--lg btn--block" type="submit">Sign in</button>
+  <p class="center"><a href="{% url 'salon_admin:password_reset' %}">Forgot your password?</a></p>
+</form>
+{% endblock %}
+{% block after %}<p class="center" style="font-size:14px;margin-top:16px">After {{ max_attempts }} wrong tries, sign-in pauses for {{ lockout }} minutes.</p>{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "salon/admin/base.html" %}
+{% block title %}Booking requests{% endblock %}
+{% block content %}
+<div class="a-head">
+  <h1>Booking requests</h1>
+  <p>Newest first. Tap "Reply on WhatsApp" to message the client with a ready-made start to your reply.</p>
+</div>
+<nav class="chips" aria-label="Filter requests">
+  <a href="{% url 'salon_admin:requests' %}"{% if not status %} aria-current="true"{% endif %}>All</a>
+  {% for value, label in statuses %}
+  <a href="?status={{ value }}"{% if status == value %} aria-current="true"{% endif %}>{{ label }}{% if value == "new" and new_count %} ({{ new_count }}){% endif %}</a>
+  {% endfor %}
+</nav>
+<ul class="stack">
+  {% for r, wa in items %}
+  <li class="card req" id="r{{ r.pk }}">
+    <div class="row1">
+      <div><h2>{{ r.name }}</h2><span class="when">Sent {{ r.created_at|date:"D j M, H:i" }}</span></div>
+      <span class="status status--{{ r.status }}">{{ r.get_status_display }}</span>
+    </div>
+    <dl>
+      <dt>Style</dt><dd>{{ r.service_name }}</dd>
+      <dt>For</dt><dd>{{ r.who_label }}</dd>
+      <dt>Prefers</dt><dd>{{ r.date|date:"D j M" }}, {{ r.get_time_of_day_display }}</dd>
+      <dt>Phone</dt><dd><a href="tel:{{ r.phone_digits }}">{{ r.phone }}</a></dd>
+      {% if r.notes %}<dt>Notes</dt><dd>{{ r.notes|linebreaksbr }}</dd>{% endif %}
+    </dl>
+    <div class="actions">
+      <form method="post" action="{% url 'salon_admin:request_status' r.pk %}" class="status-form">
+        {% csrf_token %}<input type="hidden" name="back" value="{{ status }}">
+        <label for="st-{{ r.pk }}" class="field-label">Status</label>
+        <div class="status-row">
+          <select class="input" id="st-{{ r.pk }}" name="status">
+            {% for value, label in statuses %}<option value="{{ value }}"{% if r.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+          <button class="btn btn--ghost" type="submit">Update</button>
+        </div>
+      </form>
+      <a class="btn" href="{{ wa }}" target="_blank" rel="noopener"><svg width="20" height="20" aria-hidden="true"><use href="#a-wa"/></svg>Reply on WhatsApp</a>
+    </div>
+  </li>
+  {% empty %}
+  <li class="card empty">
+    <div class="circle"><svg aria-hidden="true"><use href="#a-inbox"/></svg></div>
+    <p><strong>{% if status %}No requests with this status.{% else %}No booking requests yet.{% endif %}</strong><br>New requests show up here and in your email.</p>
+  </li>
+  {% endfor %}
+</ul>
+<p style="margin-top:20px;font-size:14px">Requests older than 12 months are deleted automatically.</p>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{% block title %}Admin{% endblock %} · Bella's admin</title>
+<link rel="icon" href="{% static 'salon/img/bellas-profile-picture-32.png' %}" sizes="32x32">
+<link rel="apple-touch-icon" href="{% static 'salon/img/bellas-profile-picture-180.png' %}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Nunito:wght@400;700&display=swap">
+<link rel="stylesheet" href="{% static 'salon/css/base.css' %}">
+<link rel="stylesheet" href="{% static 'salon/css/admin.css' %}">
+</head>
+<body class="{% block body_class %}admin{% endblock %}">
+{% include "salon/admin/_icons.html" %}
+{% block shell %}
+<a class="skip" href="#main">Skip to content</a>
+<header class="a-top">
+  <img class="logo-img" src="{% static 'salon/img/bellas-horizontal-color.svg' %}" width="200" height="74" alt="Bella's Hair Braiding admin">
+  <form method="post" action="{% url 'salon_admin:logout' %}">{% csrf_token %}
+    <button class="signout" type="submit"><svg aria-hidden="true"><use href="#a-out"/></svg>Sign out</button>
+  </form>
+</header>
+<nav class="a-tabs" aria-label="Admin">
+  <img class="side-logo" src="{% static 'salon/img/bellas-horizontal-color.svg' %}" width="200" height="74" alt="Bella's Hair Braiding">
+  <a href="{% url 'salon_admin:requests' %}"{% if current == "requests" %} aria-current="page"{% endif %}><svg aria-hidden="true"><use href="#a-inbox"/></svg>Requests{% if new_count %}<span class="count"><span class="visually-hidden">, </span>{{ new_count }}<span class="visually-hidden"> new</span></span>{% endif %}</a>
+  <a href="{% url 'salon_admin:services' %}"{% if current == "services" %} aria-current="page"{% endif %}><svg aria-hidden="true"><use href="#a-list"/></svg>Services</a>
+  <a href="{% url 'salon_admin:business' %}"{% if current == "business" %} aria-current="page"{% endif %}><svg aria-hidden="true"><use href="#a-store"/></svg>Details</a>
+  <a href="{% url 'salon_admin:content' %}"{% if current == "content" %} aria-current="page"{% endif %}><svg aria-hidden="true"><use href="#a-chat"/></svg>Q&amp;A</a>
+  <a class="side-link" href="/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#a-eye"/></svg>View site</a>
+  <form class="side-signout" method="post" action="{% url 'salon_admin:logout' %}">{% csrf_token %}
+    <button type="submit"><svg aria-hidden="true"><use href="#a-out"/></svg>Sign out</button>
+  </form>
+</nav>
+<main class="a-main" id="main">
+  {% for m in messages %}<div class="toast" role="status"><svg aria-hidden="true"><use href="#a-check"/></svg>{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+{% endblock %}
+<script src="{% static 'salon/js/admin.js' %}" defer></script>
+</body>
+</html>

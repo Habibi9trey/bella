@@ -1,0 +1,1 @@
+Pillow  # only for scripts/make_og_image.py
