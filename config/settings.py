@@ -28,6 +28,13 @@ if not SECRET_KEY:
 ALLOWED_HOSTS = [h.strip() for h in env("ALLOWED_HOSTS", "localhost,127.0.0.1,[::1]").split(",") if h.strip()]
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in env("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
 
+# On Render, also accept the service's own *.onrender.com address (Render sets this variable),
+# so the site works before the custom domain is connected.
+RENDER_EXTERNAL_HOSTNAME = env("RENDER_EXTERNAL_HOSTNAME", "")
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+    CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_EXTERNAL_HOSTNAME}")
+
 # The main address. www.<domain> is redirected here (see salon.middleware).
 SITE_URL = env("SITE_URL", "http://localhost:8000").rstrip("/")
 CANONICAL_HOST = env("CANONICAL_HOST", "")  # e.g. bellashairbraiding.com
@@ -144,6 +151,9 @@ if not DEBUG:
 
 # Spam and abuse limits.
 TRUST_X_FORWARDED_FOR = env_bool("TRUST_X_FORWARDED_FOR", False)
+# Which end of X-Forwarded-For holds the visitor's address: "last" when the host's proxy
+# appends it (most hosts), "first" when the proxy puts it at the front (Render).
+X_FORWARDED_FOR_CLIENT = env("X_FORWARDED_FOR_CLIENT", "last")
 BOOKING_LIMIT_PER_PHONE = int(env("BOOKING_LIMIT_PER_PHONE", 3))       # per 24 hours
 BOOKING_LIMIT_PER_IP = int(env("BOOKING_LIMIT_PER_IP", 10))            # per hour
 LOGIN_MAX_ATTEMPTS = int(env("LOGIN_MAX_ATTEMPTS", 5))

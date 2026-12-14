@@ -40,10 +40,46 @@ same email to reset that person's password from the server. Add more admin users
 Admins sign in with their email. After 5 wrong passwords, sign-in pauses for 15 minutes. "Forgot
 your password?" emails a reset link that works for 2 hours.
 
-## Deploy
+## Deploy on Render
 
-Any host that runs a Python web app plus a Postgres database works, for example Render, Railway,
-Fly.io, Heroku or a small VPS. **The host and who deploys are still to be confirmed with the owner's developer.**
+`render.yaml` sets up everything: the website (`bellas-web`) and a Postgres database (`bellas-db`),
+both in Render's Frankfurt region. `build.sh` runs on every deploy: it installs packages,
+prepares images and styles, updates the database, creates the first admin and deletes booking
+requests older than 12 months.
+
+1. In Render, choose **New → Blueprint** and pick this GitHub repository. Allow Render access to it if asked.
+2. Render asks for the values it can't fill in itself. For each:
+   - `ADMIN_EMAIL` and `ADMIN_PASSWORD`: the owner's sign-in. The password must be at least 10 characters
+     and not too common. If it's refused, the build log says so and you can change it and redeploy.
+   - `EMAIL_PROVIDER` plus `POSTMARK_SERVER_TOKEN` or `RESEND_API_KEY`: leave blank until the email
+     account is ready (step 6). Until then, booking requests are still saved and shown in `/admin`,
+     but no email is sent.
+3. Click **Deploy Blueprint**. When the build finishes, open the `https://bellas-web….onrender.com`
+   address Render shows and sign in at `/admin/`.
+4. In **bellas-web → Environment**, delete `ADMIN_PASSWORD`. The admin stays; the build never
+   changes an existing admin's password. (To reset a forgotten password later, use "Forgot your password?".)
+5. **Domain:** in **bellas-web → Settings → Custom Domains**, add `bellashairbraiding.com` and
+   `www.bellashairbraiding.com`, then add the DNS records Render shows at the domain registrar.
+   Render issues the HTTPS certificates. `www` redirects to the main address.
+6. **Email:** create a Postmark (or Resend) account, verify `bellashairbraiding.com` there (more DNS
+   records), then in **bellas-web → Environment** set `EMAIL_PROVIDER` to `postmark` (or `resend`)
+   and paste its key. Saving redeploys the site.
+
+**Before taking real bookings, move off the free plans:**
+- **The free database is deleted 30 days after it's created** (after a 14-day grace period) and has no
+  backups. Change `plan: free` under `databases` in `render.yaml` to a paid plan, push, and
+  approve the change in Render. Paid plans include daily backups, so `scripts/backup.sh` isn't needed.
+- The free website sleeps after 15 minutes without visitors, and the next visitor waits about a
+  minute. A paid web plan stays awake.
+
+**Clean-up without a paid scheduled job:** Render has no free cron jobs, so old booking requests
+are deleted on every deploy and whenever the owner opens the requests page. With a paid plan you
+can instead add a Render cron job running `python manage.py purge_old_requests` daily.
+
+## Deploy elsewhere
+
+Any host that runs a Python web app plus a Postgres database works, for example Railway,
+Fly.io, Heroku or a small VPS.
 
 1. Create a Postgres database and set the environment variables from `.env.example`
    (`SECRET_KEY`, `DATABASE_URL`, `ALLOWED_HOSTS`, `SITE_URL`, `CANONICAL_HOST`, email keys).

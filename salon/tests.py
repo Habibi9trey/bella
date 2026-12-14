@@ -273,3 +273,47 @@ class PageTests(TestCase):
         allowed = {".section-head h2 em", ".hero h1", ".form-card h3", ".thanks h3", ".auth h1"}
         for sel in selectors:
             self.assertIn(sel.strip().split("\n")[-1].strip(), allowed)
+
+
+class DeployTests(TestCase):
+    def test_client_ip_end_of_forwarded_header(self):
+        from django.test import RequestFactory
+
+        from .views import client_ip
+        req = RequestFactory().get("/", HTTP_X_FORWARDED_FOR="203.0.113.7, 10.0.0.2", REMOTE_ADDR="10.0.0.9")
+        with override_settings(TRUST_X_FORWARDED_FOR=True, X_FORWARDED_FOR_CLIENT="first"):
+            self.assertEqual(client_ip(req), "203.0.113.7")
+        with override_settings(TRUST_X_FORWARDED_FOR=True, X_FORWARDED_FOR_CLIENT="last"):
+            self.assertEqual(client_ip(req), "10.0.0.2")
+        with override_settings(TRUST_X_FORWARDED_FOR=False):
+            self.assertEqual(client_ip(req), "10.0.0.9")
+
+    def test_ensure_admin_creates_once_and_never_resets(self):
+        import os
+        from unittest import mock
+
+        from django.core.management import call_command
+        User = get_user_model()
+        env = {"ADMIN_EMAIL": "Owner@Example.test", "ADMIN_PASSWORD": "a-long-test-passphrase"}
+        with mock.patch.dict(os.environ, env):
+            call_command("ensure_admin", stdout=open(os.devnull, "w"))
+        user = User.objects.get(username="owner@example.test")
+        self.assertTrue(user.is_staff)
+        user.set_password("changed-by-the-owner-1")
+        user.save()
+        with mock.patch.dict(os.environ, {**env, "ADMIN_PASSWORD": "something-else-entirely"}):
+            call_command("ensure_admin", stdout=open(os.devnull, "w"))
+        user.refresh_from_db()
+        self.assertTrue(user.check_password("changed-by-the-owner-1"))
+        with mock.patch.dict(os.environ, {"ADMIN_EMAIL": "two@example.test", "ADMIN_PASSWORD": "short"}):
+            call_command("ensure_admin", stdout=open(os.devnull, "w"), stderr=open(os.devnull, "w"))
+        self.assertFalse(User.objects.filter(username="two@example.test").exists())
+
+    def test_requests_page_removes_expired_requests(self):
+        old = BookingRequest.objects.create(name="Old", phone="07700900333", phone_digits="07700900333",
+                                            who="me", date=timezone.localdate(), time_of_day="morning")
+        BookingRequest.objects.filter(pk=old.pk).update(created_at=timezone.now() - timedelta(days=400))
+        staff = get_user_model().objects.create_user("o@example.test", "o@example.test", "pw-123456789", is_staff=True)
+        self.client.force_login(staff)
+        self.client.get(reverse("salon_admin:requests"))
+        self.assertFalse(BookingRequest.objects.filter(pk=old.pk).exists())

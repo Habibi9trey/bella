@@ -29,7 +29,9 @@ def client_ip(request):
     if settings.TRUST_X_FORWARDED_FOR:
         fwd = request.META.get("HTTP_X_FORWARDED_FOR", "")
         if fwd:
-            return fwd.split(",")[-1].strip()
+            parts = [p.strip() for p in fwd.split(",") if p.strip()]
+            if parts:
+                return parts[0] if settings.X_FORWARDED_FOR_CLIENT == "first" else parts[-1]
     return request.META.get("REMOTE_ADDR", "") or "unknown"
 
 

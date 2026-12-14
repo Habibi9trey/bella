@@ -1,0 +1,64 @@
+# Render Blueprint for bellashairbraiding.com.
+# In Render: New > Blueprint > pick this repository. Render creates the website and the database.
+# You'll be asked for the values marked `sync: false` (any can be left blank and added later).
+#
+# Plans: both start on Render's free plan to try the site out.
+# - The free website sleeps after 15 minutes without visitors; the next visit takes about a minute.
+# - The FREE DATABASE IS DELETED 30 days after creation (plus a 14-day grace period) and has no
+#   backups. Move it to a paid plan before real bookings come in (see README, "Deploy on Render").
+
+services:
+  - type: web
+    name: bellas-web
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: ./build.sh
+    startCommand: gunicorn config.wsgi --workers 2 --bind 0.0.0.0:$PORT --access-logfile -
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bellas-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "false"
+      - key: ALLOWED_HOSTS
+        value: bellashairbraiding.com,www.bellashairbraiding.com
+      - key: CSRF_TRUSTED_ORIGINS
+        value: https://bellashairbraiding.com,https://www.bellashairbraiding.com
+      - key: SITE_URL
+        value: https://bellashairbraiding.com
+      - key: CANONICAL_HOST
+        value: bellashairbraiding.com
+      - key: TIME_ZONE
+        value: Europe/London
+      # Render's proxy puts the visitor's address first in X-Forwarded-For.
+      - key: TRUST_X_FORWARDED_FOR
+        value: "true"
+      - key: X_FORWARDED_FOR_CLIENT
+        value: first
+      # Email: "postmark" or "resend" plus that service's key. Blank = emails only go to the logs
+      # (booking requests are still saved and shown in /admin).
+      - key: EMAIL_PROVIDER
+        sync: false
+      - key: POSTMARK_SERVER_TOKEN
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        value: Bella's website <bookings@bellashairbraiding.com>
+      # First admin, created during the build only if it doesn't exist yet.
+      # Delete ADMIN_PASSWORD in Render once you have signed in.
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+
+databases:
+  - name: bellas-db
+    plan: free
+    region: frankfurt
+    databaseName: bellas
+    user: bellas

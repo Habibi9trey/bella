@@ -121,6 +121,10 @@ def whatsapp_reply_url(req, biz):
 
 @staff_required
 def requests_list(request):
+    # Keep the 12-month retention promise without a paid scheduled job: tidy up whenever
+    # the owner checks requests (the build script also does it on every deploy).
+    BookingRequest.purge_old(settings.BOOKING_RETENTION_DAYS)
+    Throttle.purge()
     status = request.GET.get("status", "")
     qs = BookingRequest.objects.all()
     if status in BookingRequest.Status.values:
