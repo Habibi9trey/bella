@@ -1,0 +1,19 @@
+{% extends "salon/admin/base.html" %}
+{% block title %}Photos{% endblock %}
+{% block content %}
+<div class="a-head">
+  <h1>Gallery photos</h1>
+  <a class="btn" href="{% url 'salon_admin:item_new' 'photos' %}">+ Add a photo</a>
+  <p>Photos of your clients' finished styles. The gallery shows on the site once you add your first photo. Only use photos you took, with the client's permission.</p>
+</div>
+{% if items %}
+<p class="note">{{ items|length }} of {{ limit }} photos. Use the arrows to change the order.</p>
+<ul class="stack">
+  {% for item in items %}
+  {% include "salon/admin/_orderable.html" with kind="photos" title=item.caption meta=item.get_style_display thumb=item.small_url first=forloop.first last=forloop.last %}
+  {% endfor %}
+</ul>
+{% else %}
+<div class="card empty"><p><strong>No photos yet.</strong><br>Add your first one and a gallery section appears on the site.</p></div>
+{% endif %}
+{% endblock %}

@@ -1,4 +1,4 @@
-{% extends "salon/admin/base.html" %}
+{% extends "salon/admin/base.html" %}{% load static %}
 {% block title %}{% if obj %}Edit{% else %}Add{% endif %} {{ one }}{% endblock %}
 {% block content %}
 <a class="back" href="{% url back %}"><svg width="20" height="20" aria-hidden="true"><use href="#a-back"/></svg>Back</a>
@@ -16,6 +16,16 @@
       {% include "salon/admin/_field.html" with f=form.price %}
       {% include "salon/admin/_field.html" with f=form.duration %}
     </div>
+    <fieldset class="field photo-pick">
+      <legend>{{ form.photo.label }} <span class="opt">(optional)</span></legend>
+      <span class="hint">{{ form.photo.help_text }} When you have your own photos, add them in Photos.</span>
+      <div class="pick-grid">
+        <label class="pick"><input type="radio" name="photo" value=""{% if not form.photo.value %} checked{% endif %}><span class="pick-none">No photo</span></label>
+        {% for key, label in style_photos %}{% with "salon/img/styles/"|add:key|add:"-400.webp" as src %}
+        <label class="pick"><input type="radio" name="photo" value="{{ key }}"{% if form.photo.value == key %} checked{% endif %}><img src="{% static src %}" width="120" height="150" alt="" loading="lazy"><span>{{ label }}</span></label>
+        {% endwith %}{% endfor %}
+      </div>
+    </fieldset>
   {% else %}
     {% for f in form %}{% if f.widget_type != "checkbox" %}{% include "salon/admin/_field.html" %}{% endif %}{% endfor %}
   {% endif %}

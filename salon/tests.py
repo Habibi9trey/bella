@@ -236,7 +236,9 @@ class AdminTests(TestCase):
 class PageTests(TestCase):
     def test_seo_and_sharing(self):
         html = self.client.get("/").content.decode()
-        self.assertRegex(html, r"<title>[^<]*\[CITY\][^<]*</title>")
+        title = re.search(r"<title>([^<]*)</title>", html).group(1)
+        self.assertNotIn("[", title)  # placeholders never reach search results
+        self.assertIn("Hair Braiding", title)
         self.assertIn('name="description"', html)
         for tag in ['property="og:image"', 'name="twitter:card"', '"@type": "HairSalon"', 'rel="icon"']:
             self.assertIn(tag, html)
@@ -263,14 +265,16 @@ class PageTests(TestCase):
             found = {c.lower() for c in re.findall(r"#[0-9a-fA-F]{3,6}\b", re.sub(r"url\([^)]*\)", "", text))}
             self.assertTrue(found <= allowed, f"{css.name}: {found - allowed}")
             for rgba in re.findall(r"rgba?\(([^)]*)\)", text):
-                # See-through versions of brand colours only: cocoa, white, off-white.
-                self.assertIn(rgba.replace(" ", "")[:10], {"58,42,36,0", "255,255,25", "251,247,24"}, f"{css.name}: rgba({rgba})")
+                # See-through versions of the brand colours only.
+                rgb = ",".join(rgba.replace(" ", "").split(",")[:3])
+                self.assertIn(rgb, {"58,42,36", "255,255,255", "251,247,243", "242,196,192", "232,213,192",
+                                    "196,102,63"}, f"{css.name}: rgba({rgba})")
 
     def test_terracotta_text_only_large(self):
         # Every rule that sets color: terracotta must be a heading style of 24px or more.
         css = (STATIC / "css" / "site.css").read_text() + (STATIC / "css" / "admin.css").read_text()
         selectors = re.findall(r"([^{}]+)\{[^}]*(?<!-)color:\s*var\(--terracotta\)", css)
-        allowed = {".section-head h2 em", ".hero h1", ".form-card h3", ".thanks h3", ".auth h1"}
+        allowed = {".section-head h2 em", ".hero h1", ".swoosh", ".form-card h3", ".thanks h3", ".auth h1"}
         for sel in selectors:
             self.assertIn(sel.strip().split("\n")[-1].strip(), allowed)
 
@@ -317,3 +321,100 @@ class DeployTests(TestCase):
         self.client.force_login(staff)
         self.client.get(reverse("salon_admin:requests"))
         self.assertFalse(BookingRequest.objects.filter(pk=old.pk).exists())
+
+
+def photo_file(name="braids.jpg", size=(1600, 1200), fmt="JPEG"):
+    from io import BytesIO
+
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    from PIL import Image
+
+    buf = BytesIO()
+    Image.new("RGB", size, (120, 80, 60)).save(buf, fmt)
+    return SimpleUploadedFile(name, buf.getvalue(), content_type="image/jpeg")
+
+
+class RedesignTests(TestCase):
+    def setUp(self):
+        staff = get_user_model().objects.create_user("o@example.test", "o@example.test", "a-long-test-password",
+                                                     is_staff=True)
+        self.client.force_login(staff)
+
+    def test_gallery_hidden_until_photos_exist(self):
+        html = self.client.get("/").content.decode()
+        self.assertNotIn('id="gallery"', html)
+        self.assertNotIn("Photo coming soon", html)
+
+    def test_upload_photo_shows_in_gallery_and_is_served(self):
+        from .models import GalleryPhoto
+
+        r = self.client.post("/admin/photos/new/", {"style": "knotless", "caption": "Waist-length knotless braids",
+                                                    "is_visible": "on", "image": photo_file()})
+        self.assertRedirects(r, "/admin/photos/")
+        p = GalleryPhoto.objects.get()
+        self.assertEqual((p.width, p.height), (960, 1200))  # cropped to portrait 4:5, never enlarged
+        html = self.client.get("/").content.decode()
+        self.assertIn('id="gallery"', html)
+        self.assertIn('alt="Waist-length knotless braids"', html)
+        img = self.client.get(p.large_url)
+        self.assertEqual(img["Content-Type"], "image/webp")
+        self.assertIn("immutable", img["Cache-Control"])
+        self.assertEqual(self.client.get(p.url("s").replace(p.digest, "0" * 12)).status_code, 404)
+        self.assertIn("<image:loc>", self.client.get("/sitemap.xml").content.decode())
+        # Hidden photos disappear from the page and their URLs stop working.
+        self.client.post(f"/admin/photos/{p.pk}/toggle/")
+        self.assertEqual(self.client.get(p.large_url).status_code, 404)
+        self.assertNotIn('id="gallery"', self.client.get("/").content.decode())
+
+    def test_upload_rejects_non_images(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        from .models import GalleryPhoto
+
+        bad = SimpleUploadedFile("notes.jpg", b"not an image", content_type="image/jpeg")
+        r = self.client.post("/admin/photos/new/", {"style": "box", "caption": "x", "image": bad})
+        self.assertEqual(r.status_code, 400)
+        self.assertContains(r, "open that file", status_code=400)
+        self.assertFalse(GalleryPhoto.objects.exists())
+
+    def test_service_style_photo(self):
+        svc = Service.objects.get(name="Knotless braids")
+        self.assertEqual(svc.photo, "knotless")  # set by the migration
+        html = self.client.get("/").content.decode()
+        self.assertIn("styles/knotless-400", html)
+        self.assertIn("Style inspiration", html)
+        kids = Service.objects.get(name="Kids' styles")
+        self.assertEqual(kids.photo, "")  # no adult photo on the kids' card
+        r = self.client.post(f"/admin/services/{kids.pk}/", {"name": kids.name, "description": kids.description,
+                                                             "price": "£40", "duration": "2 hours", "photo": "",
+                                                             "is_visible": "on"})
+        self.assertEqual(r.status_code, 302)
+
+    def test_structured_data_skips_placeholders_and_lists_prices(self):
+        import json
+
+        def data():
+            html = self.client.get("/").content.decode()
+            return json.loads(re.search(r'application/ld\+json">(.*?)</script>', html, re.S).group(1))
+
+        salon = next(g for g in data()["@graph"] if g["@type"] == "HairSalon")
+        self.assertNotRegex(json.dumps(salon), r"\[[A-Z ]+\]")  # no [CITY], [PRICE] and so on
+        self.assertNotIn("priceRange", salon)
+
+        biz = BusinessDetails.load()
+        biz.city, biz.address = "Leeds", "12 High Street"
+        biz.save()
+        Service.objects.filter(name="Cornrows").update(price="£45")
+        Service.objects.filter(name="Box braids").update(price="£120")
+        FAQ.objects.filter(question="Are kids welcome?").update(is_draft=False)
+        graph = data()["@graph"]
+        salon = next(g for g in graph if g["@type"] == "HairSalon")
+        self.assertEqual(salon["priceRange"], "From £45")
+        self.assertEqual(salon["address"]["addressLocality"], "Leeds")
+        offers = {o["itemOffered"]["name"]: o for o in salon["hasOfferCatalog"]["itemListElement"]}
+        self.assertEqual(offers["Cornrows"]["priceSpecification"]["priceCurrency"], "GBP")
+        faq = next(g for g in graph if g["@type"] == "FAQPage")
+        self.assertEqual([q["name"] for q in faq["mainEntity"]], ["Are kids welcome?"])
+        html = self.client.get("/").content.decode()
+        self.assertIn("<title>Bella's Hair Braiding in Leeds", html)
+        self.assertIn("Styles from £45", html)

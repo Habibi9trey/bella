@@ -12,6 +12,11 @@ def digits(value):
     return re.sub(r"\D", "", value or "")
 
 
+def is_placeholder(value):
+    """True while a value is still a starter placeholder like [CITY] or empty."""
+    return not value or "[" in value
+
+
 class Orderable(models.Model):
     position = models.PositiveIntegerField(default=0, db_index=True)
     is_visible = models.BooleanField("Show on site", default=True)
@@ -22,14 +27,16 @@ class Orderable(models.Model):
 
     def move(self, direction):
         """Swap places with the neighbour above (-1) or below (+1)."""
-        siblings = list(type(self).objects.order_by("position", "id"))
-        i = siblings.index(self)
+        rows = list(type(self).objects.order_by("position", "id").values_list("pk", "position"))
+        ids = [pk for pk, _ in rows]
+        i = ids.index(self.pk)
         j = i + direction
-        if 0 <= j < len(siblings):
-            siblings[i], siblings[j] = siblings[j], siblings[i]
-            for n, obj in enumerate(siblings):
-                if obj.position != n:
-                    type(self).objects.filter(pk=obj.pk).update(position=n)
+        if 0 <= j < len(ids):
+            ids[i], ids[j] = ids[j], ids[i]
+            current = dict(rows)
+            for n, pk in enumerate(ids):
+                if current[pk] != n:
+                    type(self).objects.filter(pk=pk).update(position=n)
 
     def save(self, *args, **kwargs):
         if self._state.adding and not self.position:
@@ -38,11 +45,26 @@ class Orderable(models.Model):
         super().save(*args, **kwargs)
 
 
+# Illustrative "style inspiration" photos bundled with the site (static/salon/img/styles/).
+# They show what a style looks like, not Bella's own work, and are labelled that way on the page.
+STYLE_PHOTOS = [
+    ("", "No photo"),
+    ("knotless", "Long knotless braids"),
+    ("boho", "Boho braids with curls"),
+    ("cornrows", "Cornrows"),
+    ("twists", "Senegalese twists"),
+    ("bob", "Braided bob"),
+    ("fulani", "Fulani braids"),
+]
+
+
 class Service(Orderable):
     name = models.CharField(max_length=60)
     description = models.CharField("One-line description", max_length=140)
     price = models.CharField('"From" price', max_length=30, help_text="Include the currency sign, for example £120")
     duration = models.CharField("Rough time", max_length=40, help_text="For example 4 to 6 hours")
+    photo = models.CharField("Style inspiration photo", max_length=20, choices=STYLE_PHOTOS, blank=True, default="",
+                             help_text="An example photo of the style. It's labelled \"Style inspiration\" on the site.")
     is_draft = models.BooleanField("Wording still a draft", default=False)
 
     class Meta(Orderable.Meta):
@@ -50,6 +72,56 @@ class Service(Orderable):
 
     def __str__(self):
         return self.name
+
+    @property
+    def photo_alt(self):
+        return f"Style inspiration: {dict(STYLE_PHOTOS).get(self.photo, '').lower()}" if self.photo else ""
+
+    @property
+    def price_number(self):
+        """The price as a number for search engines, or None while it's a placeholder like [PRICE]."""
+        m = re.search(r"\d+(?:[.,]\d{1,2})?", self.price or "")
+        return m.group(0).replace(",", ".") if m and not is_placeholder(self.price) else None
+
+
+GALLERY_STYLES = [
+    ("knotless", "Knotless"), ("box", "Box braids"), ("cornrows", "Cornrows"),
+    ("twists", "Twists"), ("kids", "Kids"), ("other", "Other"),
+]
+
+
+class GalleryPhoto(Orderable):
+    """A real client photo uploaded in the admin area. The resized images are stored in the
+    database, because hosts like Render's free plan don't keep uploaded files between deploys."""
+    style = models.CharField(max_length=20, choices=GALLERY_STYLES)
+    caption = models.CharField("Describe the photo", max_length=140,
+                               help_text="For people who can't see it, for example: Waist-length knotless braids with gold cuffs")
+    large = models.BinaryField(editable=False)
+    small = models.BinaryField(editable=False)
+    width = models.PositiveIntegerField(editable=False)
+    height = models.PositiveIntegerField(editable=False)
+    digest = models.CharField(max_length=16, editable=False)  # changes the URL when the image changes
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    LIMIT = 60  # keeps the free database small
+
+    class Meta(Orderable.Meta):
+        verbose_name = "photo"
+
+    def __str__(self):
+        return self.caption
+
+    def url(self, size):
+        from django.urls import reverse
+        return reverse("photo", args=[self.pk, self.digest, size])
+
+    @property
+    def small_url(self):
+        return self.url("s")
+
+    @property
+    def large_url(self):
+        return self.url("l")
 
 
 class FAQ(Orderable):
@@ -124,6 +196,10 @@ class BusinessDetails(models.Model):
     def load(cls):
         obj, _ = cls.objects.get_or_create(pk=1)
         return obj
+
+    @property
+    def city_ready(self):
+        return not is_placeholder(self.city)
 
     @property
     def whatsapp_digits(self):

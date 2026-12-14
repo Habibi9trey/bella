@@ -27,6 +27,7 @@
   <img class="side-logo" src="{% static 'salon/img/bellas-horizontal-color.svg' %}" width="200" height="74" alt="Bella's Hair Braiding">
   <a href="{% url 'salon_admin:requests' %}"{% if current == "requests" %} aria-current="page"{% endif %}><svg aria-hidden="true"><use href="#a-inbox"/></svg>Requests{% if new_count %}<span class="count"><span class="visually-hidden">, </span>{{ new_count }}<span class="visually-hidden"> new</span></span>{% endif %}</a>
   <a href="{% url 'salon_admin:services' %}"{% if current == "services" %} aria-current="page"{% endif %}><svg aria-hidden="true"><use href="#a-list"/></svg>Services</a>
+  <a href="{% url 'salon_admin:photos' %}"{% if current == "photos" %} aria-current="page"{% endif %}><svg aria-hidden="true"><use href="#a-image"/></svg>Photos</a>
   <a href="{% url 'salon_admin:business' %}"{% if current == "business" %} aria-current="page"{% endif %}><svg aria-hidden="true"><use href="#a-store"/></svg>Details</a>
   <a href="{% url 'salon_admin:content' %}"{% if current == "content" %} aria-current="page"{% endif %}><svg aria-hidden="true"><use href="#a-chat"/></svg>Q&amp;A</a>
   <a class="side-link" href="/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#a-eye"/></svg>View site</a>

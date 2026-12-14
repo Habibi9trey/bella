@@ -1,4 +1,4 @@
-{% extends "salon/admin/base.html" %}
+{% extends "salon/admin/base.html" %}{% load static %}
 {% block title %}Services{% endblock %}
 {% block content %}
 <div class="a-head">
@@ -10,7 +10,7 @@
 <ul class="stack">
   {% for item in items %}
   {% with meta="From "|add:item.price|add:" · about "|add:item.duration %}
-  {% include "salon/admin/_orderable.html" with kind="services" title=item.name first=forloop.first last=forloop.last %}
+  {% if item.photo %}{% with "salon/img/styles/"|add:item.photo|add:"-400.webp" as src %}{% static src as thumb %}{% include "salon/admin/_orderable.html" with kind="services" title=item.name first=forloop.first last=forloop.last thumb=thumb %}{% endwith %}{% else %}{% include "salon/admin/_orderable.html" with kind="services" title=item.name first=forloop.first last=forloop.last %}{% endif %}
   {% endwith %}
   {% endfor %}
 </ul>

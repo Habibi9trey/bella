@@ -20,6 +20,7 @@ urlpatterns = [
     path("services/", v.services_list, name="services"),
     path("content/", v.content_list, name="content"),
     path("details/", v.business, name="business"),
+    path("photos/", v.photos_list, name="photos"),
 
     path("<str:kind>/new/", v.item_edit, name="item_new"),
     path("<str:kind>/<int:pk>/", v.item_edit, name="item_edit"),

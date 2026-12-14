@@ -8,4 +8,6 @@ urlpatterns = [
     path("thanks/", views.thanks, name="thanks"),
     path("robots.txt", views.robots_txt, name="robots"),
     path("sitemap.xml", views.sitemap_xml, name="sitemap"),
+    path("photos/<int:pk>-<str:digest>-<str:size>.webp", views.photo, name="photo"),
+    path("site.webmanifest", views.manifest, name="manifest"),
 ]

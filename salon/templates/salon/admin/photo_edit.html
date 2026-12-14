@@ -1,0 +1,32 @@
+{% extends "salon/admin/base.html" %}
+{% block title %}{% if obj %}Edit{% else %}Add{% endif %} photo{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'salon_admin:photos' %}"><svg width="20" height="20" aria-hidden="true"><use href="#a-back"/></svg>Back</a>
+<div class="a-head"><h1>{% if obj %}Edit photo{% else %}Add a photo{% endif %}</h1>
+{% if not obj %}<p>Only add photos you took, of clients who said yes to being on the site.</p>{% endif %}
+</div>
+<form class="form-card" method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+  {% if obj %}<img class="photo-preview" src="{{ obj.small_url }}" width="240" height="300" alt="{{ obj.caption }}">{% endif %}
+  <div class="field{% if form.image.errors %} has-error{% endif %}">
+    <label for="id_image">{% if obj %}Replace the photo <span class="opt">(optional)</span>{% else %}Photo{% endif %}</label>
+    <span class="hint" id="id_image-h">{{ form.image.help_text }}</span>
+    <input class="input file-input" type="file" name="image" id="id_image" accept="image/jpeg,image/png,image/webp" aria-describedby="id_image-h{% if form.image.errors %} id_image-e{% endif %}"{% if form.image.errors %} aria-invalid="true"{% endif %}>
+    {% if form.image.errors %}<span class="error" id="id_image-e">{{ form.image.errors.0 }}</span>{% endif %}
+  </div>
+  {% include "salon/admin/_field.html" with f=form.style %}
+  {% include "salon/admin/_field.html" with f=form.caption %}
+  {% include "salon/admin/_field.html" with f=form.is_visible %}
+  <div class="save-bar">
+    <a class="btn btn--ghost" href="{% url 'salon_admin:photos' %}">Cancel</a>
+    <button class="btn" type="submit">Save</button>
+  </div>
+</form>
+{% if obj %}
+<form method="post" action="{% url 'salon_admin:item_delete' 'photos' obj.pk %}" class="delete-form" data-confirm="Delete this photo? This can't be undone. To take it off the site for now, use the show switch instead.">
+  {% csrf_token %}
+  <button class="btn btn--ghost" type="submit">Delete photo</button>
+</form>
+{% endif %}
+{% endblock %}

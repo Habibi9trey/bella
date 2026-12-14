@@ -5,8 +5,10 @@ from django.conf import settings
 from django.utils import timezone
 
 from .models import (
-    FAQ, BookingRequest, BusinessDetails, OpeningHours, Review, Service, Throttle, digits,
+    FAQ, GALLERY_STYLES, BookingRequest, BusinessDetails, GalleryPhoto, OpeningHours, Review, Service, Throttle,
+    digits,
 )
+from .photos import PhotoError, process
 
 DAY_NAMES = dict(OpeningHours.DAYS)
 
@@ -117,7 +119,7 @@ class EmailLoginForm(forms.Form):
 class ServiceForm(forms.ModelForm):
     class Meta:
         model = Service
-        fields = ["name", "description", "price", "duration", "is_visible"]
+        fields = ["name", "description", "price", "duration", "photo", "is_visible"]
         error_messages = {
             "name": {"required": "Please enter a name."},
             "description": {"required": "Please add a short description."},
@@ -171,3 +173,51 @@ HoursFormSet = forms.modelformset_factory(OpeningHours, form=HoursForm, extra=0)
 class StatusForm(forms.Form):
     status = forms.ChoiceField(choices=BookingRequest.Status.choices)
 
+
+
+class GalleryPhotoForm(forms.ModelForm):
+    """Upload a new photo, or change the style and caption of one already there."""
+
+    image = forms.FileField(
+        label="Photo", required=False,
+        widget=forms.ClearableFileInput(attrs={"accept": "image/jpeg,image/png,image/webp"}),
+        help_text="A clear photo of the finished style. We crop it to portrait and make it small enough to load fast.",
+    )
+
+    class Meta:
+        model = GalleryPhoto
+        fields = ["style", "caption", "is_visible"]
+        error_messages = {
+            "style": {"required": "Please choose a style."},
+            "caption": {"required": "Please describe the photo in a few words."},
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["style"].choices = [("", "Choose a style")] + list(GALLERY_STYLES)
+        self.processed = None
+
+    def clean_image(self):
+        upload = self.cleaned_data.get("image")
+        if not upload:
+            if not self.instance.pk:
+                raise forms.ValidationError("Please choose a photo.")
+            return None
+        if GalleryPhoto.objects.count() >= GalleryPhoto.LIMIT and not self.instance.pk:
+            raise forms.ValidationError(
+                f"The gallery holds up to {GalleryPhoto.LIMIT} photos. Delete an older one first.")
+        try:
+            self.processed = process(upload)
+        except PhotoError as e:
+            raise forms.ValidationError(str(e))
+        return upload
+
+    def save(self, commit=True):
+        obj = super().save(commit=False)
+        if self.processed:
+            p = self.processed
+            obj.large, obj.small = p["large"], p["small"]
+            obj.width, obj.height, obj.digest = p["width"], p["height"], p["digest"]
+        if commit:
+            obj.save()
+        return obj

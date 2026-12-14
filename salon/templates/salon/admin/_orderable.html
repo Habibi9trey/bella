@@ -7,9 +7,12 @@
       <button class="icon-btn" type="submit" aria-label="Move {{ title }} down"{% if last %} disabled{% endif %}><svg aria-hidden="true"><use href="#a-down"/></svg></button>
     </form>
   </div>
-  <div>
+  <div class="{% if thumb %}with-thumb{% endif %}">
+    {% if thumb %}<img class="thumb" src="{{ thumb }}" width="60" height="75" alt="" loading="lazy">{% endif %}
+    <div>
     <h2>{{ title }}{% if not item.is_visible %} <span class="tag-hidden">Hidden</span>{% endif %}{% if item.is_draft %} <span class="draft">Draft wording</span>{% endif %}</h2>
     {% if meta %}<div class="meta">{{ meta }}</div>{% endif %}
+    </div>
   </div>
   <div class="controls">
     <form method="post" action="{% url 'salon_admin:item_toggle' kind item.pk %}">{% csrf_token %}

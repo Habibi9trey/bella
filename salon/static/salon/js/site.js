@@ -117,27 +117,51 @@
     if (firstErr) setTimeout(() => firstErr.focus(), 100);
   }
 
-  // Gallery filter + lightbox
+  // Gallery filter + lightbox (the gallery only exists once real photos are added)
   const status = $('#gallery-status');
   $$('.filters button').forEach(b => b.addEventListener('click', () => {
     $$('.filters button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     const f = b.dataset.filter;
     let n = 0;
     $$('.gallery li').forEach(li => { li.hidden = f !== 'all' && li.dataset.cat !== f; if (!li.hidden) n++; });
-    status.textContent = `Showing ${n} photo${n === 1 ? '' : 's'}`;
+    if (status) status.textContent = `Showing ${n} photo${n === 1 ? '' : 's'}`;
   }));
   const lb = $('.lightbox');
-  let opener;
-  $$('.gallery button').forEach(b => b.addEventListener('click', () => {
-    opener = b;
-    const label = b.querySelector('.ph').firstChild.textContent.trim();
-    $('#lb-photo').textContent = label + ': photo coming soon';
-    $('#lb-caption').textContent = label;
-    lb.showModal();
-  }));
-  $('[data-close]', lb).addEventListener('click', () => lb.close());
-  lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
-  lb.addEventListener('close', () => opener && opener.focus());
+  if (lb) {
+    let opener;
+    const img = $('#lb-img');
+    $$('.gallery button').forEach(b => b.addEventListener('click', () => {
+      opener = b;
+      img.src = b.dataset.full;
+      img.alt = b.dataset.caption;
+      $('#lb-caption').textContent = b.dataset.caption;
+      lb.showModal();
+    }));
+    $('[data-close]', lb).addEventListener('click', () => lb.close());
+    lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
+    lb.addEventListener('close', () => opener && opener.focus());
+  }
+
+  // Style cards: arrow buttons appear when there are more cards than fit on screen.
+  const rail = $('.carousel');
+  const btns = $('[data-carousel-btns]');
+  if (rail && btns) {
+    const [prev, next] = $$('button', btns);
+    const step = () => { const c = $('.style-card', rail); return c ? c.getBoundingClientRect().width + 24 : 300; };
+    const update = () => {
+      const max = rail.scrollWidth - rail.clientWidth;
+      btns.hidden = max < 8;
+      prev.disabled = rail.scrollLeft < 8;
+      next.disabled = rail.scrollLeft > max - 8;
+    };
+    $$('button', btns).forEach(b => b.addEventListener('click', () => {
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      rail.scrollBy({ left: step() * Number(b.dataset.dir), behavior: still ? 'auto' : 'smooth' });
+    }));
+    rail.addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
 
   // Header hairline once the page scrolls.
   const header = $('.site-header');

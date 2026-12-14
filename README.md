@@ -116,7 +116,8 @@ Test a restore into a spare database once after launch.
 |---|---|
 | `salon/models.py` | Services, FAQs, reviews, business details, opening hours, booking requests |
 | `salon/views.py`, `salon/forms.py` | Public page, booking form rules, owner email, robots.txt, sitemap |
-| `salon/admin_views.py` | Admin area (sign-in, requests, services, details, Q&A) |
+| `salon/admin_views.py` | Admin area (sign-in, requests, services, photos, details, Q&A) |
+| `salon/photos.py` | Turns an uploaded photo into small WebP files for the gallery |
 | `salon/templates/salon/` | Page, admin and email templates |
 | `salon/static/salon/` | CSS, JS, brand logos (unaltered), WebP images, favicons, link-preview image |
 | `salon/migrations/0002_seed_content.py` | Starting content and placeholders |
@@ -131,15 +132,21 @@ Test a restore into a spare database once after launch.
 - **Security:** hashed passwords (Django's PBKDF2), CSRF protection on every form, server-side
   validation of every input, limited sign-in attempts, admin pages sent with `noindex` and blocked in
   robots.txt, no framing of pages (`X-Frame-Options: DENY`), secure cookies over HTTPS.
-- **Performance:** first load is about 82 KB plus the Google Fonts files (Fraunces 600, Nunito
+- **Performance:** first load is small (HTML, CSS, JS and the hero photo) plus the Google Fonts files (Fraunces 600, Nunito
   400/700, `font-display: swap`). Images are WebP at their display size, and everything below the
   hero is lazy-loaded. The map only loads when tapped.
-- **Images:** the hero and booking-section photos are **AI-generated illustrations** from
-  `bellas-website-images 4`. They're labelled "Illustrative image" on the page. The gallery and the owner
-  photo stay as labelled placeholders until real client photos are supplied, as the brief requires.
-  To swap in real photos, replace `salon/static/salon/img/hero-*.webp` / `booking-*.webp` (same
-  sizes) and the gallery list in `salon/views.py` (`GALLERY`). Photo uploads in the admin area
-  are a planned later phase.
+- **Images:** the hero, booking and style photos are **AI-generated illustrations** from
+  `bellas-website-images 4`. The hero and booking photos are labelled "Illustrative image"; the photos on
+  the service cards are labelled "Style inspiration" and chosen per service in Admin > Services. The
+  Kids' styles card has none, because every bundled photo shows an adult.
+- **Gallery:** real client photos are uploaded in **Admin > Photos** (up to 60). Uploads are cropped to
+  portrait 4:5, stripped of hidden details such as location, saved as two small WebP files **in the
+  database** (Render's free disk is wiped on every deploy), and served at `/photos/...webp` with a
+  one-year cache. The gallery section and its menu link only appear once there's at least one photo.
+- **SEO:** the page title and description leave out placeholders like `[CITY]` and pick up the city and
+  lowest price once they're filled in. The structured data (JSON-LD) describes the salon, its price list
+  and opening hours, and adds the FAQs once their draft wording has been saved. The sitemap lists gallery
+  photos. There's also a web app manifest and a link-preview image (`scripts/make_og_image.py`).
 - **Reviews:** the section only appears once the owner adds a real review in the admin area.
 - **Draft copy:** service descriptions, FAQ answers and the About text are drafts. The admin area
   marks them "Draft wording" until the owner edits and saves each one.
@@ -168,7 +175,8 @@ All of these are edited in the admin area, with no code changes:
 
 Also still to supply or confirm:
 
-- Real client photos for the gallery (8 to 12), the owner's photo, and optionally a real hero photo.
+- Real client photos for the gallery (upload 8 to 12 in Admin > Photos), the owner's photo, and
+  optionally a real hero photo.
 - Client reviews (the section stays hidden until then).
 - Deposit and cancellation rules (left off the page, as the brief says).
 - Country calling code (Admin > Details), so "Reply on WhatsApp" works with local numbers like 07700…

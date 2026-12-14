@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bella's Hair Braiding · Braids in {{ biz.city }} that last, at prices that make sense</title>
-<meta name="description" content="Friendly African hair braiding salon in {{ biz.city }}. Knotless braids, box braids, cornrows, twists and kids' styles.{% if services %} Prices start from {{ services.0.price }}.{% endif %} Book online or on WhatsApp.">
-{% if thanks %}<meta name="robots" content="noindex">{% endif %}
+<title>{% if biz.city_ready %}Bella's Hair Braiding in {{ biz.city }} · Knotless, Box Braids &amp; Cornrows{% else %}Bella's Hair Braiding · Knotless Braids, Box Braids, Cornrows &amp; Twists{% endif %}</title>
+<meta name="description" content="Friendly African hair braiding salon{% if biz.city_ready %} in {{ biz.city }}{% endif %}. Knotless braids, box braids, cornrows, twists and kids' styles that last.{% if from_price %} Prices from {{ from_price }}, confirmed before we start.{% else %} Your price is confirmed before we start.{% endif %} Book online or on WhatsApp.">
+{% if thanks %}<meta name="robots" content="noindex">{% else %}<meta name="robots" content="index, follow, max-image-preview:large">{% endif %}
 <link rel="canonical" href="{{ site_url }}/">
 <link rel="icon" href="{% static 'salon/img/bellas-profile-picture-32.png' %}" sizes="32x32" type="image/png">
 <link rel="icon" href="{% static 'salon/img/bellas-profile-picture-512.png' %}" sizes="512x512" type="image/png">
@@ -13,24 +13,25 @@
 <meta name="theme-color" content="#FBF7F3">
 
 <meta property="og:type" content="website">
+<meta property="og:locale" content="en_GB">
 <meta property="og:site_name" content="Bella's Hair Braiding">
-<meta property="og:title" content="Bella's Hair Braiding · {{ biz.city }}">
+<meta property="og:title" content="Bella's Hair Braiding{% if biz.city_ready %} · {{ biz.city }}{% endif %}">
 <meta property="og:description" content="Braids that last, prices that make sense. Knotless braids, box braids, cornrows, twists and kids' styles.">
 <meta property="og:url" content="{{ site_url }}/">
 <meta property="og:image" content="{{ site_url }}{% static 'salon/img/og-image.jpg' %}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Bella's Hair Braiding logo">
+<meta property="og:image:alt" content="Bella's Hair Braiding logo beside a woman with long knotless braids">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Bella's Hair Braiding · {{ biz.city }}">
+<meta name="twitter:title" content="Bella's Hair Braiding{% if biz.city_ready %} · {{ biz.city }}{% endif %}">
 <meta name="twitter:description" content="Braids that last, prices that make sense.">
 <meta name="twitter:image" content="{{ site_url }}{% static 'salon/img/og-image.jpg' %}">
+<link rel="manifest" href="{% url 'manifest' %}">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Nunito:wght@400;700&display=swap">
-<link rel="preload" as="image" media="(max-width: 1023px)" href="{% static 'salon/img/hero-480.webp' %}" imagesrcset="{% static 'salon/img/hero-480.webp' %} 480w, {% static 'salon/img/hero-753.webp' %} 753w" imagesizes="(min-width: 768px) 46vw, 100vw" fetchpriority="high">
-<link rel="preload" as="image" media="(min-width: 1024px)" href="{% static 'salon/img/hero-wide-1280.webp' %}" imagesrcset="{% static 'salon/img/hero-wide-1280.webp' %} 1280w, {% static 'salon/img/hero-wide-1672.webp' %} 1672w" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="image" href="{% static 'salon/img/hero-480.webp' %}" imagesrcset="{% static 'salon/img/hero-480.webp' %} 480w, {% static 'salon/img/hero-753.webp' %} 753w" imagesizes="(min-width: 1024px) 460px, (min-width: 768px) 44vw, 86vw" fetchpriority="high">
 <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.bellaReady)document.documentElement.classList.remove('js')},3000)</script>
 <link rel="stylesheet" href="{% static 'salon/css/base.css' %}">
 <link rel="stylesheet" href="{% static 'salon/css/site.css' %}">
@@ -50,13 +51,13 @@
     </a>
     <nav class="nav" aria-label="Main">
       <a href="#services">Services</a>
-      <a href="#gallery">Gallery</a>
+      {% if gallery %}<a href="#gallery">Gallery</a>{% endif %}
       <a href="#about">About</a>
       <a href="#faq">FAQ</a>
       <a href="#find-us">Find us</a>
     </nav>
     <div class="header-actions">
-      <a class="btn" href="#book" data-book>Book now</a>
+      <a class="btn" href="#book" data-book>Book<span class="btn-more"> now</span></a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       </button>
@@ -65,7 +66,7 @@
   <nav class="mobile-nav" id="mobile-nav" aria-label="Main" hidden>
     <ul>
       <li><a href="#services"><span>Services and prices</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-      <li><a href="#gallery"><span>Gallery</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      {% if gallery %}<li><a href="#gallery"><span>Gallery</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>{% endif %}
       <li><a href="#about"><span>About</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
       <li><a href="#faq"><span>Common questions</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
       <li><a href="#find-us"><span>Find us</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
@@ -79,100 +80,128 @@
 <section class="hero" aria-labelledby="hero-title">
   <div class="wrap hero-inner">
     <div class="hero-copy">
-      <p class="eyebrow">African hair braiding · {{ biz.city }}</p>
-      <h1 class="display" id="hero-title">Braids that last, <em>prices that make sense.</em></h1>
-      <p class="lead">Knotless braids, box braids, cornrows, twists and kids' styles in {{ biz.city }}.</p>
+      <h1 class="display" id="hero-title"><span class="eyebrow">African hair braiding{% if biz.city_ready %} in {{ biz.city }}{% endif %}<span class="visually-hidden">: </span></span>Braids that last, <em class="swoosh">prices that make sense.</em></h1>
+      <p class="lead">Knotless braids, box braids, cornrows, twists and kids' styles, done neatly and gently in a warm, easy chair.</p>
       <div class="cta-row">
         <a class="btn btn--lg" href="#book" data-book>Book now <svg width="18" height="18" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="text-link" href="#services">See prices</a>
+        <a class="btn btn--lg btn--ghost" href="#services">See styles &amp; prices</a>
       </div>
+      <ul class="trust">
+        <li><svg aria-hidden="true"><use href="#i-check"/></svg>Price confirmed before we start</li>
+        <li><svg aria-hidden="true"><use href="#i-check"/></svg>Kids welcome</li>
+        <li><svg aria-hidden="true"><use href="#i-wa"/></svg>Book in under a minute</li>
+      </ul>
     </div>
-    <figure class="hero-media">
-      <picture>
-        <source media="(min-width: 1024px)" type="image/webp"
-                srcset="{% static 'salon/img/hero-wide-1280.webp' %} 1280w, {% static 'salon/img/hero-wide-1672.webp' %} 1672w" sizes="100vw">
+    <div class="hero-visual">
+      <figure class="hero-media arch">
         <img src="{% static 'salon/img/hero-480.webp' %}"
              srcset="{% static 'salon/img/hero-480.webp' %} 480w, {% static 'salon/img/hero-753.webp' %} 753w"
-             sizes="(min-width: 768px) 46vw, 100vw" width="753" height="941" fetchpriority="high"
+             sizes="(min-width: 1024px) 460px, (min-width: 768px) 44vw, 86vw" width="753" height="941" fetchpriority="high"
              alt="Woman with long black knotless braids smiling against a warm sand wall.">
-      </picture>
-      <figcaption class="img-note">Illustrative image</figcaption>
-    </figure>
+        <figcaption class="img-note">Illustrative image</figcaption>
+      </figure>
+      <figure class="hero-detail arch" aria-hidden="true">
+        <img src="{% static 'salon/img/detail-480.webp' %}" width="480" height="600" loading="lazy" decoding="async" alt="">
+      </figure>
+      <div class="float-card float-card--price">
+        <span class="fc-icon"><svg aria-hidden="true"><use href="#i-clock"/></svg></span>
+        <span><strong>{% if from_price %}Styles from {{ from_price }}{% else %}Fair, upfront prices{% endif %}</strong><small>No surprises at the end</small></span>
+      </div>
+    </div>
   </div>
 </section>
 
-<div class="ribbon" aria-hidden="true">
+<div class="ribbon-wrap" aria-hidden="true">
+<div class="ribbon">
   <div class="ribbon-track">
     {% for i in "ab" %}<span>Knotless braids</span><i>✦</i><span>Box braids</span><i>✦</i><span>Cornrows</span><i>✦</i><span>Twists</span><i>✦</i><span>Kids' styles</span><i>✦</i><span>Come in, get comfy, leave fly</span><i>✦</i>{% endfor %}
   </div>
 </div>
+</div>
 
 <!-- 3. Services and prices -->
 <section id="services" class="services" aria-labelledby="services-title">
-  <div class="wrap services-grid">
-    <div class="services-aside">
+  <div class="wrap">
+    <div class="services-head">
       <div class="section-head reveal">
         <p class="eyebrow">Services and prices</p>
         <h2 class="h-section" id="services-title">Pick your <em>style</em></h2>
+      </div>
+      <div class="services-intro reveal">
         <p>Prices start from the amount shown. We'll confirm your price before we start. No surprises.</p>
+        <div class="carousel-btns" data-carousel-btns hidden>
+          <button type="button" class="round-btn" data-dir="-1" aria-label="Previous styles"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <button type="button" class="round-btn" data-dir="1" aria-label="More styles"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </div>
       </div>
-      <figure class="arch detail-photo reveal">
-        <img src="{% static 'salon/img/detail-480.webp' %}"
-             srcset="{% static 'salon/img/detail-480.webp' %} 480w, {% static 'salon/img/detail-720.webp' %} 720w"
-             sizes="(min-width: 1024px) 380px, 1px" width="720" height="900" loading="lazy" decoding="async" alt="">
-        <figcaption class="img-note">Illustrative image</figcaption>
-      </figure>
     </div>
-    <div>
-      <ol class="menu">
-        {% for s in services %}
-        <li class="service reveal">
+  </div>
+  <div class="carousel" tabindex="0" role="region" aria-label="Styles and prices, scroll sideways for more">
+    <ol class="style-cards">
+      {% for s in services %}
+      <li class="style-card">
+        <div class="sc-media{% if not s.photo %} sc-media--plain{% endif %}">
+          {% if s.photo %}
+          {% with "salon/img/styles/"|add:s.photo|add:"-400.webp" as sm %}{% with "salon/img/styles/"|add:s.photo|add:"-640.webp" as lg %}
+          <img src="{% static sm %}" srcset="{% static sm %} 400w, {% static lg %} 640w" sizes="(min-width: 768px) 320px, 76vw"
+               width="640" height="800" loading="lazy" decoding="async" alt="{{ s.photo_alt }}">
+          {% endwith %}{% endwith %}
+          <span class="sc-tag">Style inspiration</span>
+          {% else %}
+          <img class="sc-braid" src="{% static 'salon/img/bellas-element-braid-frame.svg' %}" width="200" height="172" alt="" aria-hidden="true" loading="lazy">
+          <span class="sc-plain-name" aria-hidden="true">{{ s.name }}</span>
+          {% endif %}
+          <span class="sc-price">From {{ s.price }}</span>
+        </div>
+        <div class="sc-body">
           <span class="num" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
-          <div class="service-body">
-            <div class="top"><h3>{{ s.name }}</h3><span class="leader" aria-hidden="true"></span><span class="price">From {{ s.price }}</span></div>
-            <p class="meta"><svg aria-hidden="true"><use href="#i-clock"/></svg>About {{ s.duration }}</p>
-            <p class="desc">{{ s.description }}</p>
-            <a class="book-link" href="?service={{ s.pk }}#book" data-service="{{ s.pk }}">Book this style<span class="visually-hidden">: {{ s.name }}</span> <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          </div>
-        </li>
-        {% endfor %}
-      </ol>
-      {% if services %}
-      <div class="price-band reveal">
-        <p>Prices start from <strong>{{ services.0.price }}</strong>. No surprises.</p>
-        <a class="btn" href="#book" data-book>Book now</a>
-      </div>
-      {% endif %}
+          <h3>{{ s.name }}</h3>
+          <p class="meta"><svg aria-hidden="true"><use href="#i-clock"/></svg>About {{ s.duration }}</p>
+          <p class="desc">{{ s.description }}</p>
+          <a class="book-link" href="?service={{ s.pk }}#book" data-service="{{ s.pk }}">Book this style<span class="visually-hidden">: {{ s.name }}</span> <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+  <div class="wrap">
+    <div class="price-band reveal">
+      <p>{% if from_price %}Styles start from <em>{{ from_price }}</em>.{% else %}Fair prices, <em>always upfront.</em>{% endif %} <span>Tell us what you'd like and we'll confirm before we begin.</span></p>
+      <a class="btn btn--light btn--lg" href="#book" data-book>Book now <svg width="18" height="18" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
   </div>
 </section>
 
-<!-- 4. Gallery -->
+{% if gallery %}
+<!-- 4. Gallery (shows once the owner adds real photos in the admin area) -->
 <section id="gallery" class="gallery-section" aria-labelledby="gallery-title">
   <div class="wrap">
     <div class="gallery-head">
       <div class="section-head reveal">
         <p class="eyebrow">Gallery</p>
         <h2 class="h-section" id="gallery-title">Fresh from <em>the chair</em></h2>
-        <p>Real photos of our clients' styles are coming soon.</p>
+        <p>Real styles by Bella's, shared with our clients' permission.</p>
       </div>
+      {% if gallery_filters %}
       <div class="filters" role="group" aria-label="Filter photos by style">
         <button type="button" aria-pressed="true" data-filter="all">All</button>
         {% for key, label in gallery_filters %}<button type="button" aria-pressed="false" data-filter="{{ key }}">{{ label }}</button>{% endfor %}
       </div>
+      {% endif %}
     </div>
     <ul class="gallery">
-      {% for key, label in gallery %}
-      <li data-cat="{{ key }}"><button type="button" aria-label="Enlarge: {{ label }}, photo coming soon"><span class="ph{% cycle '' ' ph--blush' ' ph--sand' %}">{{ label }}<small>Photo coming soon</small></span></button></li>
+      {% for p in gallery %}
+      <li data-cat="{{ p.style }}"><button type="button" data-full="{{ p.large_url }}" data-caption="{{ p.caption }}" aria-label="Enlarge photo: {{ p.caption }}"><img src="{{ p.small_url }}" width="600" height="750" loading="lazy" decoding="async" alt="{{ p.caption }}"></button></li>
       {% endfor %}
     </ul>
     <p class="visually-hidden" aria-live="polite" id="gallery-status"></p>
     <dialog class="lightbox" aria-labelledby="lb-caption">
-      <div class="ph" id="lb-photo">Photo</div>
+      <img id="lb-img" alt="" width="1200" height="1500">
       <div class="lb-bar"><span id="lb-caption"></span><button class="btn btn--light" type="button" data-close>Close</button></div>
     </dialog>
   </div>
 </section>
+{% endif %}
 
 <!-- 5. How booking works + form -->
 <section id="book" class="booking on-dark" aria-labelledby="book-title">
@@ -303,9 +332,12 @@
 <!-- 6. About -->
 <section id="about" class="about" aria-labelledby="about-title">
   <div class="wrap about-grid">
-    <div class="arch ph ph--blush about-photo reveal" role="img" aria-label="Photo of {{ biz.owner_name }} coming soon">
-      Photo of {{ biz.owner_name }}
-      <small>Coming soon</small>
+    <div class="about-visual reveal">
+      <div class="arch ph ph--blush about-photo" role="img" aria-label="Photo of {{ biz.owner_name }} coming soon">
+        Photo of {{ biz.owner_name }}
+        <small>Coming soon</small>
+      </div>
+      <img class="about-braid" src="{% static 'salon/img/bellas-element-braid-frame.svg' %}" width="240" height="206" alt="" loading="lazy" aria-hidden="true">
     </div>
     <div class="about-copy reveal">
       <p class="eyebrow">About Bella's</p>

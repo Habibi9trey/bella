@@ -15,9 +15,11 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from .forms import (
-    BusinessForm, EmailLoginForm, FAQForm, HoursFormSet, ReviewForm, ServiceForm, StatusForm,
+    BusinessForm, EmailLoginForm, FAQForm, GalleryPhotoForm, HoursFormSet, ReviewForm, ServiceForm, StatusForm,
 )
-from .models import FAQ, BookingRequest, BusinessDetails, OpeningHours, Review, Service, Throttle
+from .models import (FAQ, STYLE_PHOTOS, BookingRequest, BusinessDetails, GalleryPhoto, OpeningHours, Review,
+                     Service, Throttle)
+from .views import GALLERY_FIELDS
 from .views import client_ip
 
 SAVED = "Saved. The site is updated."
@@ -156,6 +158,7 @@ KINDS = {
     "services": {"model": Service, "form": ServiceForm, "one": "service", "list": "salon_admin:services"},
     "faqs": {"model": FAQ, "form": FAQForm, "one": "question", "list": "salon_admin:content"},
     "reviews": {"model": Review, "form": ReviewForm, "one": "review", "list": "salon_admin:content"},
+    "photos": {"model": GalleryPhoto, "form": GalleryPhotoForm, "one": "photo", "list": "salon_admin:photos"},
 }
 
 
@@ -179,6 +182,8 @@ def content_list(request):
 
 @staff_required
 def item_edit(request, kind, pk=None):
+    if kind == "photos":
+        return photo_edit(request, pk)
     k = kind_or_404(kind)
     obj = get_object_or_404(k["model"], pk=pk) if pk else None
     form = k["form"](request.POST or None, instance=obj)
@@ -192,14 +197,34 @@ def item_edit(request, kind, pk=None):
     current = "services" if kind == "services" else "content"
     return render_admin(request, "edit.html", {
         "form": form, "obj": obj, "kind": kind, "one": k["one"], "back": k["list"],
+        "style_photos": STYLE_PHOTOS[1:],
     }, current, status=400 if request.method == "POST" else 200)
+
+
+# ---------- Gallery photos ----------
+
+@staff_required
+def photos_list(request):
+    items = GalleryPhoto.objects.only(*GALLERY_FIELDS, "is_visible")
+    return render_admin(request, "photos.html", {"items": items, "limit": GalleryPhoto.LIMIT}, "photos")
+
+
+def photo_edit(request, pk=None):
+    obj = get_object_or_404(GalleryPhoto.objects.defer("large", "small"), pk=pk) if pk else None
+    form = GalleryPhotoForm(request.POST or None, request.FILES or None, instance=obj)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, SAVED)
+        return redirect("salon_admin:photos")
+    return render_admin(request, "photo_edit.html", {"form": form, "obj": obj}, "photos",
+                        status=400 if request.method == "POST" else 200)
 
 
 @staff_required
 @require_POST
 def item_toggle(request, kind, pk):
     k = kind_or_404(kind)
-    obj = get_object_or_404(k["model"], pk=pk)
+    obj = get_object_or_404(k["model"].objects.only("pk", "is_visible"), pk=pk)
     obj.is_visible = not obj.is_visible
     obj.save(update_fields=["is_visible"])
     messages.success(request, SAVED)
@@ -210,7 +235,7 @@ def item_toggle(request, kind, pk):
 @require_POST
 def item_move(request, kind, pk, direction):
     k = kind_or_404(kind)
-    obj = get_object_or_404(k["model"], pk=pk)
+    obj = get_object_or_404(k["model"].objects.only("pk"), pk=pk)
     with transaction.atomic():
         obj.move(-1 if direction == "up" else 1)
     messages.success(request, SAVED)
