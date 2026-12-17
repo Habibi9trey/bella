@@ -12,10 +12,6 @@
   {% if kind == "services" %}
     {% include "salon/admin/_field.html" with f=form.name %}
     {% include "salon/admin/_field.html" with f=form.description %}
-    <div class="grid-2">
-      {% include "salon/admin/_field.html" with f=form.price %}
-      {% include "salon/admin/_field.html" with f=form.duration %}
-    </div>
     <fieldset class="field photo-pick">
       <legend>{{ form.photo.label }} <span class="opt">(optional)</span></legend>
       <span class="hint">{{ form.photo.help_text }} When you have your own photos, add them in Photos.</span>

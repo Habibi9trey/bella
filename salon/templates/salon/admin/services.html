@@ -2,14 +2,14 @@
 {% block title %}Services{% endblock %}
 {% block content %}
 <div class="a-head">
-  <h1>Services and prices</h1>
+  <h1>Services</h1>
   <a class="btn" href="{% url 'salon_admin:item_new' 'services' %}">+ Add a service</a>
   <p>Use the arrows to change the order on the site. Changes show on the site as soon as you save.</p>
 </div>
 {% if items %}
 <ul class="stack">
   {% for item in items %}
-  {% with meta="From "|add:item.price|add:" · about "|add:item.duration %}
+  {% with meta=item.description %}
   {% if item.photo %}{% with "salon/img/styles/"|add:item.photo|add:"-400.webp" as src %}{% static src as thumb %}{% include "salon/admin/_orderable.html" with kind="services" title=item.name first=forloop.first last=forloop.last thumb=thumb %}{% endwith %}{% else %}{% include "salon/admin/_orderable.html" with kind="services" title=item.name first=forloop.first last=forloop.last %}{% endif %}
   {% endwith %}
   {% endfor %}

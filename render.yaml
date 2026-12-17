@@ -33,7 +33,7 @@ services:
       - key: CANONICAL_HOST
         value: bellashairbraiding.com
       - key: TIME_ZONE
-        value: Europe/London
+        value: America/New_York
       # Render's proxy puts the visitor's address first in X-Forwarded-For.
       - key: TRUST_X_FORWARDED_FOR
         value: "true"

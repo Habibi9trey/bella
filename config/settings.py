@@ -102,7 +102,7 @@ LOGIN_URL = "salon_admin:login"
 LOGIN_REDIRECT_URL = "salon_admin:requests"
 
 LANGUAGE_CODE = "en-gb"
-TIME_ZONE = env("TIME_ZONE", "Europe/London")
+TIME_ZONE = env("TIME_ZONE", "America/New_York")
 USE_I18N = False
 USE_TZ = True
 
@@ -159,7 +159,6 @@ BOOKING_LIMIT_PER_IP = int(env("BOOKING_LIMIT_PER_IP", 10))            # per hou
 LOGIN_MAX_ATTEMPTS = int(env("LOGIN_MAX_ATTEMPTS", 5))
 LOGIN_LOCKOUT_MINUTES = int(env("LOGIN_LOCKOUT_MINUTES", 15))
 BOOKING_RETENTION_DAYS = int(env("BOOKING_RETENTION_DAYS", 365))
-DEFAULT_CURRENCY = env("DEFAULT_CURRENCY", "GBP")  # used for prices without a currency sign
 
 LOGGING = {
     "version": 1,

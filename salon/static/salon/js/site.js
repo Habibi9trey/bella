@@ -22,12 +22,12 @@
 
   const form = $('#booking-form');
   const book = $('#book');
-  let sel, check = () => true, showServiceInfo = () => {};
+  let sel, check = () => true;
 
   function goToForm(serviceId) {
     closeMenu();
     if (!form) { location.href = '/' + (serviceId ? '?service=' + serviceId : '') + '#book'; return; }
-    if (serviceId) { sel.value = serviceId; showServiceInfo(); check('service'); }
+    if (serviceId) { sel.value = serviceId; check('service'); }
     book.scrollIntoView({ behavior: smooth() });
     setTimeout(() => $('#f-name').focus({ preventScroll: true }), 400);
     history.replaceState(null, '', '#book');
@@ -41,27 +41,12 @@
 
   if (form) {
     sel = $('#f-service');
-    const info = $('#service-info');
     const dateIn = $('#f-date');
-    const ageField = $('[data-field="age"]');
     const openDays = (dateIn.dataset.openDays || '0,1,2,3,4,5,6').split(',').map(Number);
     const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-    showServiceInfo = function () {
-      const opt = sel.selectedOptions[0];
-      if (!opt || !opt.value) { info.hidden = true; return; }
-      $('[data-price-out]', info).textContent = opt.dataset.price;
-      $('[data-time-out]', info).textContent = opt.dataset.time;
-      info.hidden = false;
-    };
-    showServiceInfo();
-    sel.addEventListener('change', () => { showServiceInfo(); check('service'); });
+    sel.addEventListener('change', () => check('service'));
 
-    $$('input[name="who"]').forEach(r => r.addEventListener('change', () => {
-      ageField.hidden = form.who.value !== 'child';
-      if (ageField.hidden) ageField.classList.remove('has-error');
-      check('who');
-    }));
     $$('input[name="time_of_day"]').forEach(r => r.addEventListener('change', () => check('time')));
 
     function dateProblem() {
@@ -78,8 +63,6 @@
       name: () => ($('#f-name').value.trim().length >= 2 ? '' : null),
       phone: () => { const n = $('#f-phone').value.replace(/\D/g, '').length; return n >= 7 && n <= 15 ? '' : null; },
       service: () => (sel.value ? '' : null),
-      who: () => (form.who.value ? '' : null),
-      age: () => (ageField.hidden || /^\d{1,2}$/.test($('#f-age').value.trim()) ? '' : null),
       date: dateProblem,
       time: () => (form.time_of_day.value ? '' : null),
     };
@@ -93,7 +76,7 @@
       if (input) input.setAttribute('aria-invalid', String(problem !== ''));
       return problem === '';
     };
-    ['name', 'phone', 'age'].forEach(n => {
+    ['name', 'phone'].forEach(n => {
       const input = $(`[data-field="${n}"] input`);
       input.addEventListener('blur', () => { if (input.value) check(n); });
       input.addEventListener('input', () => { if ($(`[data-field="${n}"]`).classList.contains('has-error')) check(n); });

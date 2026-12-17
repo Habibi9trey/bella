@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% if biz.city_ready %}Bella's Hair Braiding in {{ biz.city }} · Knotless, Box Braids &amp; Cornrows{% else %}Bella's Hair Braiding · Knotless Braids, Box Braids, Cornrows &amp; Twists{% endif %}</title>
-<meta name="description" content="Friendly African hair braiding salon{% if biz.city_ready %} in {{ biz.city }}{% endif %}. Knotless braids, box braids, cornrows, twists and kids' styles that last.{% if from_price %} Prices from {{ from_price }}, confirmed before we start.{% else %} Your price is confirmed before we start.{% endif %} Book online or on WhatsApp.">
+<meta name="description" content="Friendly African hair braiding salon{% if biz.city_ready %} in {{ biz.city }}{% endif %}. Knotless braids, box braids, cornrows, twists and kids' styles that last. Book online or on WhatsApp.">
 {% if thanks %}<meta name="robots" content="noindex">{% else %}<meta name="robots" content="index, follow, max-image-preview:large">{% endif %}
 <link rel="canonical" href="{{ site_url }}/">
 <link rel="icon" href="{% static 'salon/img/bellas-profile-picture-32.png' %}" sizes="32x32" type="image/png">
@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#FBF7F3">
 
 <meta property="og:type" content="website">
-<meta property="og:locale" content="en_GB">
+<meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Bella's Hair Braiding">
 <meta property="og:title" content="Bella's Hair Braiding{% if biz.city_ready %} · {{ biz.city }}{% endif %}">
 <meta property="og:description" content="Braids that last, prices that make sense. Knotless braids, box braids, cornrows, twists and kids' styles.">
@@ -53,7 +53,6 @@
       <a href="#services">Services</a>
       {% if gallery %}<a href="#gallery">Gallery</a>{% endif %}
       <a href="#about">About</a>
-      <a href="#faq">FAQ</a>
       <a href="#find-us">Find us</a>
     </nav>
     <div class="header-actions">
@@ -65,10 +64,9 @@
   </div>
   <nav class="mobile-nav" id="mobile-nav" aria-label="Main" hidden>
     <ul>
-      <li><a href="#services"><span>Services and prices</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a href="#services"><span>Services</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
       {% if gallery %}<li><a href="#gallery"><span>Gallery</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>{% endif %}
       <li><a href="#about"><span>About</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-      <li><a href="#faq"><span>Common questions</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
       <li><a href="#find-us"><span>Find us</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
     </ul>
   </nav>
@@ -84,13 +82,8 @@
       <p class="lead">Knotless braids, box braids, cornrows, twists and kids' styles, done neatly and gently in a warm, easy chair.</p>
       <div class="cta-row">
         <a class="btn btn--lg" href="#book" data-book>Book now <svg width="18" height="18" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="btn btn--lg btn--ghost" href="#services">See styles &amp; prices</a>
+        <a class="btn btn--lg btn--ghost" href="#services">See styles</a>
       </div>
-      <ul class="trust">
-        <li><svg aria-hidden="true"><use href="#i-check"/></svg>Price confirmed before we start</li>
-        <li><svg aria-hidden="true"><use href="#i-check"/></svg>Kids welcome</li>
-        <li><svg aria-hidden="true"><use href="#i-wa"/></svg>Book in under a minute</li>
-      </ul>
     </div>
     <div class="hero-visual">
       <figure class="hero-media arch">
@@ -103,10 +96,6 @@
       <figure class="hero-detail arch" aria-hidden="true">
         <img src="{% static 'salon/img/detail-480.webp' %}" width="480" height="600" loading="lazy" decoding="async" alt="">
       </figure>
-      <div class="float-card float-card--price">
-        <span class="fc-icon"><svg aria-hidden="true"><use href="#i-clock"/></svg></span>
-        <span><strong>{% if from_price %}Styles from {{ from_price }}{% else %}Fair, upfront prices{% endif %}</strong><small>No surprises at the end</small></span>
-      </div>
     </div>
   </div>
 </section>
@@ -119,16 +108,16 @@
 </div>
 </div>
 
-<!-- 3. Services and prices -->
+<!-- 3. Services -->
 <section id="services" class="services" aria-labelledby="services-title">
   <div class="wrap">
     <div class="services-head">
       <div class="section-head reveal">
-        <p class="eyebrow">Services and prices</p>
+        <p class="eyebrow">Services</p>
         <h2 class="h-section" id="services-title">Pick your <em>style</em></h2>
       </div>
       <div class="services-intro reveal">
-        <p>Prices start from the amount shown. We'll confirm your price before we start. No surprises.</p>
+        <p>Find the look you love and send us a request. We'll take it from there.</p>
         <div class="carousel-btns" data-carousel-btns hidden>
           <button type="button" class="round-btn" data-dir="-1" aria-label="Previous styles"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
           <button type="button" class="round-btn" data-dir="1" aria-label="More styles"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
@@ -136,7 +125,7 @@
       </div>
     </div>
   </div>
-  <div class="carousel" tabindex="0" role="region" aria-label="Styles and prices, scroll sideways for more">
+  <div class="carousel" tabindex="0" role="region" aria-label="Styles, scroll sideways for more">
     <ol class="style-cards">
       {% for s in services %}
       <li class="style-card">
@@ -151,24 +140,15 @@
           <img class="sc-braid" src="{% static 'salon/img/bellas-element-braid-frame.svg' %}" width="200" height="172" alt="" aria-hidden="true" loading="lazy">
           <span class="sc-plain-name" aria-hidden="true">{{ s.name }}</span>
           {% endif %}
-          <span class="sc-price">From {{ s.price }}</span>
         </div>
         <div class="sc-body">
-          <span class="num" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
           <h3>{{ s.name }}</h3>
-          <p class="meta"><svg aria-hidden="true"><use href="#i-clock"/></svg>About {{ s.duration }}</p>
           <p class="desc">{{ s.description }}</p>
           <a class="book-link" href="?service={{ s.pk }}#book" data-service="{{ s.pk }}">Book this style<span class="visually-hidden">: {{ s.name }}</span> <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
       </li>
       {% endfor %}
     </ol>
-  </div>
-  <div class="wrap">
-    <div class="price-band reveal">
-      <p>{% if from_price %}Styles start from <em>{{ from_price }}</em>.{% else %}Fair prices, <em>always upfront.</em>{% endif %} <span>Tell us what you'd like and we'll confirm before we begin.</span></p>
-      <a class="btn btn--light btn--lg" href="#book" data-book>Book now <svg width="18" height="18" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-    </div>
   </div>
 </section>
 
@@ -212,7 +192,7 @@
         <h2 class="h-section" id="book-title">Three easy <em>steps</em></h2>
       </div>
       <ol class="steps">
-        <li class="reveal"><strong>Pick a style</strong>Choose from the list. You'll see the starting price and rough time.</li>
+        <li class="reveal"><strong>Pick a style</strong>Choose the look you want from the list.</li>
         <li class="reveal"><strong>Send a booking request</strong>Tell us your preferred day and time. It takes under a minute.</li>
         <li class="reveal"><strong>Come with clean, dry hair</strong>Once we confirm your time on WhatsApp, come in, get comfy, leave fly.</li>
       </ol>
@@ -230,7 +210,7 @@
       <div class="thanks" id="thanks" tabindex="-1">
         <div class="badge-circle"><svg aria-hidden="true"><use href="#i-check"/></svg></div>
         <h3 class="h-sub">Thanks{% if thanks.name %}, {{ thanks.name }}{% endif %}!</h3>
-        <p>We'll confirm your time on WhatsApp within {{ biz.reply_time }}.</p>
+        <p>We'll confirm your time on WhatsApp {% if "[" in biz.reply_time %}soon{% else %}within {{ biz.reply_time }}{% endif %}.</p>
         {% if thanks.service %}
         <div class="summary">
           <dl>
@@ -267,32 +247,13 @@
 
         <div class="field{% if form.service.errors %} has-error{% endif %}" data-field="service">
           <label for="f-service">Style</label>
-          <select class="input" id="f-service" name="service" required aria-describedby="e-service service-info"{% if form.service.errors %} aria-invalid="true"{% endif %}>
+          <select class="input" id="f-service" name="service" required aria-describedby="e-service"{% if form.service.errors %} aria-invalid="true"{% endif %}>
             <option value="">Choose a style</option>
             {% for s in services %}
-            <option value="{{ s.pk }}" data-price="{{ s.price }}" data-time="{{ s.duration }}"{% if form.service.value|stringformat:"s" == s.pk|stringformat:"s" or request.GET.service == s.pk|stringformat:"s" %} selected{% endif %}>{{ s.name }}</option>
+            <option value="{{ s.pk }}"{% if form.service.value|stringformat:"s" == s.pk|stringformat:"s" or request.GET.service == s.pk|stringformat:"s" %} selected{% endif %}>{{ s.name }}</option>
             {% endfor %}
           </select>
-          <div class="service-info" id="service-info" aria-live="polite" hidden>
-            <span class="price">From <span data-price-out></span></span>
-            <span>About <span data-time-out></span></span>
-          </div>
           <span class="error" id="e-service" data-msg="Please choose a style.">{{ form.service.errors.0|default:"Please choose a style." }}</span>
-        </div>
-
-        <fieldset class="field{% if form.who.errors %} has-error{% endif %}" data-field="who" aria-describedby="e-who">
-          <legend>Who is it for?</legend>
-          <div class="choices">
-            <label class="choice"><input type="radio" name="who" value="me" required{% if form.who.value == "me" %} checked{% endif %}><span>Me</span></label>
-            <label class="choice"><input type="radio" name="who" value="child"{% if form.who.value == "child" %} checked{% endif %}><span>My child</span></label>
-          </div>
-          <span class="error" id="e-who" data-msg="Please choose who the appointment is for.">{{ form.who.errors.0|default:"Please choose who the appointment is for." }}</span>
-        </fieldset>
-
-        <div class="field child-age{% if form.child_age.errors %} has-error{% endif %}" data-field="age"{% if form.who.value != "child" %} hidden{% endif %}>
-          <label for="f-age">Child's age</label>
-          <input class="input" id="f-age" name="child_age" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="{{ form.child_age.value|default_if_none:'' }}" aria-describedby="e-age"{% if form.child_age.errors %} aria-invalid="true"{% endif %}>
-          <span class="error" id="e-age" data-msg="Please tell us how old your child is.">{{ form.child_age.errors.0|default:"Please tell us how old your child is." }}</span>
         </div>
 
         <div class="form-row">
@@ -315,7 +276,7 @@
 
         <div class="field">
           <label for="f-notes">Notes <span class="opt">(optional)</span></label>
-          <span class="hint" id="h-notes">Hair length, braid size, anything else we should know.</span>
+          <span class="hint" id="h-notes">Hair length, braid size, or your child's age if it's for them.</span>
           <textarea class="input" id="f-notes" name="notes" rows="3" maxlength="500" aria-describedby="h-notes">{{ form.notes.value|default:'' }}</textarea>
         </div>
 
@@ -332,18 +293,22 @@
 <!-- 6. About -->
 <section id="about" class="about" aria-labelledby="about-title">
   <div class="wrap about-grid">
-    <div class="about-visual reveal">
-      <div class="arch ph ph--blush about-photo" role="img" aria-label="Photo of {{ biz.owner_name }} coming soon">
-        Photo of {{ biz.owner_name }}
-        <small>Coming soon</small>
-      </div>
-      <img class="about-braid" src="{% static 'salon/img/bellas-element-braid-frame.svg' %}" width="240" height="206" alt="" loading="lazy" aria-hidden="true">
-    </div>
+    <figure class="about-photo reveal">
+      <picture>
+        <source media="(max-width: 767px)" type="image/webp"
+                srcset="{% static 'salon/img/salon-phone-480.webp' %} 480w, {% static 'salon/img/salon-phone-720.webp' %} 720w" sizes="90vw" width="720" height="900">
+        <img src="{% static 'salon/img/salon-800.webp' %}"
+             srcset="{% static 'salon/img/salon-800.webp' %} 800w, {% static 'salon/img/salon-1600.webp' %} 1600w"
+             sizes="(min-width: 1240px) 1160px, 92vw" width="1600" height="900" loading="lazy" decoding="async"
+             alt="Braiders at work in a warm, plant-filled salon, styling a woman, a little girl and a man.">
+      </picture>
+      <figcaption class="img-note">Illustrative image</figcaption>
+    </figure>
     <div class="about-copy reveal">
       <p class="eyebrow">About Bella's</p>
-      <h2 class="h-section" id="about-title">Hi, I'm {{ biz.owner_name }}</h2>
+      <h2 class="h-section" id="about-title">{% if biz.owner_ready %}Hi, I'm {{ biz.owner_name }}{% else %}Come as <em>you are</em>{% endif %}</h2>
       <p class="about-text">{{ biz.about|linebreaksbr }}</p>
-      <p class="signoff">{{ biz.owner_name }}, owner</p>
+      {% if biz.owner_ready %}<p class="signoff">{{ biz.owner_name }}, owner</p>{% endif %}
     </div>
   </div>
 </section>
@@ -377,27 +342,6 @@
   </div>
 </section>
 {% endif %}
-
-<!-- 8. FAQ -->
-{% if faqs %}
-<section id="faq" class="faq-section" aria-labelledby="faq-title">
-  <div class="wrap faq-grid">
-    <div class="section-head reveal">
-      <p class="eyebrow">Common questions</p>
-      <h2 class="h-section" id="faq-title">Good to <em>know</em></h2>
-      <p>Can't see your question? <a class="text-link" href="{{ wa }}">Ask us on WhatsApp</a></p>
-    </div>
-    <div class="faq">
-      {% for f in faqs %}
-      <details class="reveal">
-        <summary>{{ f.question }}<span class="icon" aria-hidden="true"><svg><use href="#i-plus"/></svg></span></summary>
-        <div class="answer"><p>{{ f.answer|linebreaksbr }}</p></div>
-      </details>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-{% else %}<span id="faq"></span>{% endif %}
 
 <!-- 9. Find us -->
 <section id="find-us" class="find" aria-labelledby="find-title">

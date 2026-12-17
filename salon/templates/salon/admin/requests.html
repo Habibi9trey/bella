@@ -20,7 +20,7 @@
     </div>
     <dl>
       <dt>Style</dt><dd>{{ r.service_name }}</dd>
-      <dt>For</dt><dd>{{ r.who_label }}</dd>
+      {% if r.who %}<dt>For</dt><dd>{{ r.who_label }}</dd>{% endif %}
       <dt>Prefers</dt><dd>{{ r.date|date:"D j M" }}, {{ r.get_time_of_day_display }}</dd>
       <dt>Phone</dt><dd><a href="tel:{{ r.phone_digits }}">{{ r.phone }}</a></dd>
       {% if r.notes %}<dt>Notes</dt><dd>{{ r.notes|linebreaksbr }}</dd>{% endif %}

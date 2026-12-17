@@ -116,7 +116,7 @@ Test a restore into a spare database once after launch.
 |---|---|
 | `salon/models.py` | Services, FAQs, reviews, business details, opening hours, booking requests |
 | `salon/views.py`, `salon/forms.py` | Public page, booking form rules, owner email, robots.txt, sitemap |
-| `salon/admin_views.py` | Admin area (sign-in, requests, services, photos, details, Q&A) |
+| `salon/admin_views.py` | Admin area (sign-in, requests, services, photos, details, reviews) |
 | `salon/photos.py` | Turns an uploaded photo into small WebP files for the gallery |
 | `salon/templates/salon/` | Page, admin and email templates |
 | `salon/static/salon/` | CSS, JS, brand logos (unaltered), WebP images, favicons, link-preview image |
@@ -143,12 +143,15 @@ Test a restore into a spare database once after launch.
   portrait 4:5, stripped of hidden details such as location, saved as two small WebP files **in the
   database** (Render's free disk is wiped on every deploy), and served at `/photos/...webp` with a
   one-year cache. The gallery section and its menu link only appear once there's at least one photo.
-- **SEO:** the page title and description leave out placeholders like `[CITY]` and pick up the city and
-  lowest price once they're filled in. The structured data (JSON-LD) describes the salon, its price list
-  and opening hours, and adds the FAQs once their draft wording has been saved. The sitemap lists gallery
+- **SEO:** the page title and description leave out placeholders like `[CITY]` and pick up the city
+  once it's filled in. The structured data (JSON-LD) describes the salon, its styles
+  and opening hours. The sitemap lists gallery
   photos. There's also a web app manifest and a link-preview image (`scripts/make_og_image.py`).
 - **Reviews:** the section only appears once the owner adds a real review in the admin area.
-- **Draft copy:** service descriptions, FAQ answers and the About text are drafts. The admin area
+- **Removed at the owner's request:** prices, rough times and the Q&A. The old values stay in the database
+  but are not shown or edited. Bookings no longer ask who the appointment is for.
+- **Salon photo:** the About section uses `salon-*.webp` (with a taller `salon-phone-*.webp` crop for phones).
+- **Draft copy:** service descriptions and the About text are drafts. The admin area
   marks them "Draft wording" until the owner edits and saves each one.
 
 ### Not yet verified
@@ -165,13 +168,11 @@ All of these are edited in the admin area, with no code changes:
 
 | Placeholder | Where to change it |
 |---|---|
-| `[PRICE]`, `[TIME]` | Admin > Services (each service) |
 | `[PHONE]` (phone and WhatsApp) | Admin > Details > Contact |
 | `[REPLY TIME]` | Admin > Details > Contact |
 | `[ADDRESS]`, `[CITY]`, `[PARKING AND TRANSPORT]` | Admin > Details > Address |
 | `[HOURS]` | Admin > Details > Opening hours (set times; switch off closed days) |
 | `[OWNER NAME]`, draft bio | Admin > Details > About you |
-| `[HAIR INCLUDED ANSWER]`, `[PAYMENT METHODS]` | Admin > Q&A > the two FAQ answers |
 
 Also still to supply or confirm:
 
@@ -180,6 +181,5 @@ Also still to supply or confirm:
 - Client reviews (the section stays hidden until then).
 - Deposit and cancellation rules (left off the page, as the brief says).
 - Country calling code (Admin > Details), so "Reply on WhatsApp" works with local numbers like 07700…
-- `TIME_ZONE` (defaults to `Europe/London`) and the currency in prices, once the city is known.
 - Whether new requests should also reach the owner by WhatsApp or text (currently email + admin area only).
 - Hosting provider and who deploys.

@@ -3,7 +3,6 @@
 Name: {{ r.name }}
 Phone: {{ r.phone }}
 Style: {{ r.service_name }}
-For: {% if r.who == "child" %}Their child, age {{ r.child_age }}{% else %}The client{% endif %}
 Preferred date: {{ r.date|date:"l j F Y" }}
 Preferred time: {{ r.get_time_of_day_display }}
 Notes: {{ r.notes|default:"(none)" }}

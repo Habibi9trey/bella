@@ -5,7 +5,7 @@ from django.conf import settings
 from django.utils import timezone
 
 from .models import (
-    FAQ, GALLERY_STYLES, BookingRequest, BusinessDetails, GalleryPhoto, OpeningHours, Review, Service, Throttle,
+    GALLERY_STYLES, BookingRequest, BusinessDetails, GalleryPhoto, OpeningHours, Review, Service, Throttle,
     digits,
 )
 from .photos import PhotoError, process
@@ -23,14 +23,6 @@ class BookingForm(forms.Form):
         queryset=Service.objects.none(), empty_label="Choose a style",
         error_messages={"required": "Please choose a style.", "invalid_choice": "Please choose a style from the list."},
     )
-    who = forms.ChoiceField(
-        choices=BookingRequest.Who.choices, widget=forms.RadioSelect,
-        error_messages={"required": "Please choose who the appointment is for."},
-    )
-    child_age = forms.IntegerField(required=False, min_value=0, max_value=17,
-                                   error_messages={"invalid": "Please enter your child's age as a number.",
-                                                   "min_value": "Please enter your child's age as a number.",
-                                                   "max_value": "For ages 18 and over, choose \"Me\"."})
     date = forms.DateField(error_messages={"required": "Please pick a date.", "invalid": "Please pick a date."})
     time_of_day = forms.ChoiceField(
         choices=BookingRequest.TimeOfDay.choices, widget=forms.RadioSelect,
@@ -77,10 +69,6 @@ class BookingForm(forms.Form):
 
     def clean(self):
         data = super().clean()
-        if data.get("who") == BookingRequest.Who.CHILD and data.get("child_age") is None and "child_age" not in self.errors:
-            self.add_error("child_age", "Please tell us how old your child is.")
-        if data.get("who") == BookingRequest.Who.ME:
-            data["child_age"] = None
         if self.data.get("website"):
             raise forms.ValidationError("spam", code="spam")
         phone = data.get("phone")
@@ -103,7 +91,7 @@ class BookingForm(forms.Form):
         d = self.cleaned_data
         return BookingRequest.objects.create(
             name=d["name"], phone=d["phone"], service=d["service"], service_name=d["service"].name,
-            who=d["who"], child_age=d.get("child_age"), date=d["date"], time_of_day=d["time_of_day"],
+            date=d["date"], time_of_day=d["time_of_day"],
             notes=d.get("notes", "").strip(),
         )
 
@@ -119,22 +107,11 @@ class EmailLoginForm(forms.Form):
 class ServiceForm(forms.ModelForm):
     class Meta:
         model = Service
-        fields = ["name", "description", "price", "duration", "photo", "is_visible"]
+        fields = ["name", "description", "photo", "is_visible"]
         error_messages = {
             "name": {"required": "Please enter a name."},
             "description": {"required": "Please add a short description."},
-            "price": {"required": 'Please enter a "from" price, like £120.'},
-            "duration": {"required": "Please enter a rough time, like 4 to 6 hours."},
         }
-
-
-class FAQForm(forms.ModelForm):
-    class Meta:
-        model = FAQ
-        fields = ["question", "answer", "is_visible"]
-        widgets = {"answer": forms.Textarea(attrs={"rows": 4})}
-        error_messages = {"question": {"required": "Please enter the question."},
-                          "answer": {"required": "Please enter the answer."}}
 
 
 class ReviewForm(forms.ModelForm):

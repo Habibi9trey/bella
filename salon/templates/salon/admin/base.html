@@ -29,7 +29,7 @@
   <a href="{% url 'salon_admin:services' %}"{% if current == "services" %} aria-current="page"{% endif %}><svg aria-hidden="true"><use href="#a-list"/></svg>Services</a>
   <a href="{% url 'salon_admin:photos' %}"{% if current == "photos" %} aria-current="page"{% endif %}><svg aria-hidden="true"><use href="#a-image"/></svg>Photos</a>
   <a href="{% url 'salon_admin:business' %}"{% if current == "business" %} aria-current="page"{% endif %}><svg aria-hidden="true"><use href="#a-store"/></svg>Details</a>
-  <a href="{% url 'salon_admin:content' %}"{% if current == "content" %} aria-current="page"{% endif %}><svg aria-hidden="true"><use href="#a-chat"/></svg>Q&amp;A</a>
+  <a href="{% url 'salon_admin:content' %}"{% if current == "content" %} aria-current="page"{% endif %}><svg aria-hidden="true"><use href="#a-star"/></svg>Reviews</a>
   <a class="side-link" href="/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#a-eye"/></svg>View site</a>
   <form class="side-signout" method="post" action="{% url 'salon_admin:logout' %}">{% csrf_token %}
     <button type="submit"><svg aria-hidden="true"><use href="#a-out"/></svg>Sign out</button>

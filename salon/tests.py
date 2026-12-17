@@ -32,14 +32,14 @@ class BookingTests(TestCase):
         self.svc = Service.objects.get(name="Box braids")
 
     def data(self, **kw):
-        d = {"name": "Amara Johnson", "phone": "07700 900123", "service": self.svc.pk, "who": "me",
+        d = {"name": "Amara Johnson", "phone": "07700 900123", "service": self.svc.pk,
              "date": future().isoformat(), "time_of_day": "morning", "notes": "Mid-back", "website": ""}
         d.update(kw)
         return d
 
     def test_book_now_buttons_open_the_form(self):
         html = self.client.get("/").content.decode()
-        self.assertGreaterEqual(html.count('href="#book" data-book'), 4)  # header, hero, price band, footer
+        self.assertGreaterEqual(html.count('href="#book" data-book'), 4)  # header, hero, tagline band, footer
         self.assertIn('id="booking-form"', html)
 
     def test_book_this_style_preselects_service(self):
@@ -57,7 +57,7 @@ class BookingTests(TestCase):
         self.assertIn("Amara Johnson", mail.outbox[0].body)
         html = self.client.get("/thanks/").content.decode()
         self.assertIn("Thanks, Amara!", html)
-        self.assertIn("within [REPLY TIME]", html)
+        self.assertIn("on WhatsApp soon.", html)  # no placeholder shown
         self.assertIn("Message us on WhatsApp", html)
 
     def test_rejects_missing_fields_with_clear_messages(self):
@@ -65,7 +65,7 @@ class BookingTests(TestCase):
         self.assertEqual(r.status_code, 400)
         html = r.content.decode()
         for msg in ["Please tell us your name.", "Please enter a phone number we can reach you on.",
-                    "Please choose a style.", "Please choose who the appointment is for.",
+                    "Please choose a style.",
                     "Please pick a date.", "Please choose a time of day."]:
             self.assertIn(msg, html)
         self.assertFalse(BookingRequest.objects.exists())
@@ -79,13 +79,6 @@ class BookingTests(TestCase):
         OpeningHours.objects.filter(day=0).update(is_open=False)  # Monday
         r = self.client.post("/book/", self.data(date=future(weekday=0).isoformat()))
         self.assertContains(r, "closed on Mondays", status_code=400)
-
-    def test_child_needs_age(self):
-        r = self.client.post("/book/", self.data(who="child"))
-        self.assertContains(r, "Please tell us how old your child is.", status_code=400)
-        r = self.client.post("/book/", self.data(who="child", child_age="7"))
-        self.assertEqual(r.status_code, 302)
-        self.assertEqual(BookingRequest.objects.get().child_age, 7)
 
     def test_hidden_service_cannot_be_booked(self):
         self.svc.is_visible = False
@@ -160,21 +153,19 @@ class AdminTests(TestCase):
 
     def test_add_edit_hide_reorder_service_shows_at_once(self):
         self.assertEqual(self.login().status_code, 302)
-        r = self.client.post("/admin/services/new/", {"name": "Faux locs", "description": "Light locs.",
-                                                      "price": "£150", "duration": "5 hours", "is_visible": "on"})
+        r = self.client.post("/admin/services/new/", {"name": "Faux locs", "description": "Light locs.", "is_visible": "on"})
         self.assertRedirects(r, "/admin/services/")
         self.assertContains(self.client.get("/"), "Faux locs")
         s = Service.objects.get(name="Faux locs")
-        self.client.post(f"/admin/services/{s.pk}/", {"name": "Faux locs", "description": "Light locs.",
-                                                      "price": "£140", "duration": "5 hours", "is_visible": "on"})
-        self.assertContains(self.client.get("/"), "From £140")
+        self.client.post(f"/admin/services/{s.pk}/", {"name": "Faux locs", "description": "Light locs.", "is_visible": "on"})
+        self.assertContains(self.client.get("/"), "Light locs.")
         self.client.post(f"/admin/services/{s.pk}/move/up/")
         names = list(Service.objects.values_list("name", flat=True))
         self.assertEqual(names[-2:], ["Faux locs", "Kids' styles"])
         self.client.post(f"/admin/services/{s.pk}/toggle/")
         self.assertNotContains(self.client.get("/"), "Faux locs")
 
-    def test_change_price_phone_and_hours_without_code(self):
+    def test_change_phone_and_hours_without_code(self):
         self.login()
         biz = BusinessDetails.load()
         data = {f: getattr(biz, f) for f in ["phone", "whatsapp", "country_code", "email", "reply_time", "address",
@@ -213,7 +204,7 @@ class AdminTests(TestCase):
         req.refresh_from_db()
         self.assertEqual(req.status, "confirmed")
 
-    def test_faq_and_reviews(self):
+    def test_reviews(self):
         self.login()
         self.assertNotContains(self.client.get("/"), 'id="reviews"')  # hidden with no reviews
         self.client.post("/admin/reviews/new/", {"text": "Lovely braids!", "first_name": "Joy", "is_visible": "on"})
@@ -221,9 +212,6 @@ class AdminTests(TestCase):
         rv = Review.objects.get()
         self.client.post(f"/admin/reviews/{rv.pk}/toggle/")
         self.assertNotContains(self.client.get("/"), 'id="reviews"')
-        faq = FAQ.objects.first()
-        self.client.post(f"/admin/faqs/{faq.pk}/toggle/")
-        self.assertNotContains(self.client.get("/"), faq.question)
 
     def test_password_reset_email(self):
         with self.settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend"):
@@ -248,7 +236,7 @@ class PageTests(TestCase):
     def test_seeded_placeholders(self):
         html = self.client.get("/").content.decode()
         self.assertEqual(Service.objects.count(), 5)
-        for p in ["[PRICE]", "[TIME]", "[PHONE]", "[ADDRESS]", "[HOURS]", "[OWNER NAME]"]:
+        for p in ["[PHONE]", "[ADDRESS]", "[HOURS]"]:
             self.assertIn(p, html)
 
     @override_settings(CANONICAL_HOST="bellashairbraiding.com", ALLOWED_HOSTS=["bellashairbraiding.com", "www.bellashairbraiding.com"])
@@ -385,36 +373,31 @@ class RedesignTests(TestCase):
         self.assertIn("Style inspiration", html)
         kids = Service.objects.get(name="Kids' styles")
         self.assertEqual(kids.photo, "")  # no adult photo on the kids' card
-        r = self.client.post(f"/admin/services/{kids.pk}/", {"name": kids.name, "description": kids.description,
-                                                             "price": "£40", "duration": "2 hours", "photo": "",
+        r = self.client.post(f"/admin/services/{kids.pk}/", {"name": kids.name, "description": kids.description, "photo": "",
                                                              "is_visible": "on"})
         self.assertEqual(r.status_code, 302)
 
-    def test_structured_data_skips_placeholders_and_lists_prices(self):
+    def test_structured_data_skips_placeholders(self):
         import json
 
-        def data():
+        def salon():
             html = self.client.get("/").content.decode()
-            return json.loads(re.search(r'application/ld\+json">(.*?)</script>', html, re.S).group(1))
+            graph = json.loads(re.search(r'application/ld\+json">(.*?)</script>', html, re.S).group(1))["@graph"]
+            return next(g for g in graph if g["@type"] == "HairSalon")
 
-        salon = next(g for g in data()["@graph"] if g["@type"] == "HairSalon")
-        self.assertNotRegex(json.dumps(salon), r"\[[A-Z ]+\]")  # no [CITY], [PRICE] and so on
-        self.assertNotIn("priceRange", salon)
-
+        self.assertNotRegex(json.dumps(salon()), r"\[[A-Z ]+\]")  # no [CITY] and so on
         biz = BusinessDetails.load()
         biz.city, biz.address = "Leeds", "12 High Street"
         biz.save()
-        Service.objects.filter(name="Cornrows").update(price="£45")
-        Service.objects.filter(name="Box braids").update(price="£120")
-        FAQ.objects.filter(question="Are kids welcome?").update(is_draft=False)
-        graph = data()["@graph"]
-        salon = next(g for g in graph if g["@type"] == "HairSalon")
-        self.assertEqual(salon["priceRange"], "From £45")
-        self.assertEqual(salon["address"]["addressLocality"], "Leeds")
-        offers = {o["itemOffered"]["name"]: o for o in salon["hasOfferCatalog"]["itemListElement"]}
-        self.assertEqual(offers["Cornrows"]["priceSpecification"]["priceCurrency"], "GBP")
-        faq = next(g for g in graph if g["@type"] == "FAQPage")
-        self.assertEqual([q["name"] for q in faq["mainEntity"]], ["Are kids welcome?"])
-        html = self.client.get("/").content.decode()
-        self.assertIn("<title>Bella's Hair Braiding in Leeds", html)
-        self.assertIn("Styles from £45", html)
+        self.assertEqual(salon()["address"]["addressLocality"], "Leeds")
+        self.assertIn("<title>Bella's Hair Braiding in Leeds", self.client.get("/").content.decode())
+
+    def test_no_prices_times_or_questions_anywhere(self):
+        Service.objects.update(price="$987", duration="9 to 11 hours")  # old values still in the database
+        pages = ["/", "/admin/services/", f"/admin/services/{Service.objects.first().pk}/", "/admin/content/"]
+        for url in pages:
+            html = self.client.get(url).content.decode()
+            for gone in ["$987", "9 to 11 hours", "[PRICE]", "[TIME]", 'id="faq"', "#faq", FAQ.objects.first().question]:
+                self.assertNotIn(gone, html, url)
+        self.assertNotIn("[OWNER NAME]", self.client.get("/").content.decode())
+        self.assertEqual(self.client.get("/admin/faqs/new/").status_code, 404)

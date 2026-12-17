@@ -4,7 +4,7 @@
 <form method="post" novalidate>
   {% csrf_token %}
   <h1>Welcome back</h1>
-  <p class="sub">Sign in to manage bookings and prices.</p>
+  <p class="sub">Sign in to manage bookings and services.</p>
   {% if error %}<div class="form-alert" role="alert" id="login-err">{{ error }}</div>{% endif %}
   {% include "salon/admin/_field.html" with f=form.email autocomplete="username" %}
   <div class="field{% if form.password.errors %} has-error{% endif %}">

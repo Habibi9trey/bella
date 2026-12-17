@@ -61,8 +61,8 @@ STYLE_PHOTOS = [
 class Service(Orderable):
     name = models.CharField(max_length=60)
     description = models.CharField("One-line description", max_length=140)
-    price = models.CharField('"From" price', max_length=30, help_text="Include the currency sign, for example £120")
-    duration = models.CharField("Rough time", max_length=40, help_text="For example 4 to 6 hours")
+    price = models.CharField(max_length=30, blank=True, default="")  # no longer shown or edited; old values kept
+    duration = models.CharField(max_length=40, blank=True, default="")  # as above
     photo = models.CharField("Style inspiration photo", max_length=20, choices=STYLE_PHOTOS, blank=True, default="",
                              help_text="An example photo of the style. It's labelled \"Style inspiration\" on the site.")
     is_draft = models.BooleanField("Wording still a draft", default=False)
@@ -76,12 +76,6 @@ class Service(Orderable):
     @property
     def photo_alt(self):
         return f"Style inspiration: {dict(STYLE_PHOTOS).get(self.photo, '').lower()}" if self.photo else ""
-
-    @property
-    def price_number(self):
-        """The price as a number for search engines, or None while it's a placeholder like [PRICE]."""
-        m = re.search(r"\d+(?:[.,]\d{1,2})?", self.price or "")
-        return m.group(0).replace(",", ".") if m and not is_placeholder(self.price) else None
 
 
 GALLERY_STYLES = [
@@ -125,6 +119,8 @@ class GalleryPhoto(Orderable):
 
 
 class FAQ(Orderable):
+    """No longer shown or edited. Kept so the answers already written aren't lost."""
+
     question = models.CharField(max_length=140)
     answer = models.TextField(max_length=1000)
     is_draft = models.BooleanField("Wording still a draft", default=False)
@@ -196,6 +192,10 @@ class BusinessDetails(models.Model):
     def load(cls):
         obj, _ = cls.objects.get_or_create(pk=1)
         return obj
+
+    @property
+    def owner_ready(self):
+        return not is_placeholder(self.owner_name)
 
     @property
     def city_ready(self):
@@ -279,7 +279,7 @@ class BookingRequest(models.Model):
     phone_digits = models.CharField(max_length=20, db_index=True, editable=False)
     service = models.ForeignKey(Service, null=True, on_delete=models.SET_NULL, related_name="requests")
     service_name = models.CharField(max_length=60)  # kept if the service is later renamed or deleted
-    who = models.CharField(max_length=10, choices=Who.choices)
+    who = models.CharField(max_length=10, choices=Who.choices, blank=True, default="")  # only on older requests
     child_age = models.PositiveSmallIntegerField(null=True, blank=True)
     date = models.DateField("Preferred date")
     time_of_day = models.CharField("Preferred time", max_length=10, choices=TimeOfDay.choices)
@@ -307,7 +307,7 @@ class BookingRequest(models.Model):
     def who_label(self):
         if self.who == self.Who.CHILD:
             return f"Their child, age {self.child_age}" if self.child_age is not None else "Their child"
-        return "The client"
+        return "The client" if self.who else ""
 
     @classmethod
     def purge_old(cls, days):

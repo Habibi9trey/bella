@@ -15,9 +15,9 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from .forms import (
-    BusinessForm, EmailLoginForm, FAQForm, GalleryPhotoForm, HoursFormSet, ReviewForm, ServiceForm, StatusForm,
+    BusinessForm, EmailLoginForm, GalleryPhotoForm, HoursFormSet, ReviewForm, ServiceForm, StatusForm,
 )
-from .models import (FAQ, STYLE_PHOTOS, BookingRequest, BusinessDetails, GalleryPhoto, OpeningHours, Review,
+from .models import (STYLE_PHOTOS, BookingRequest, BusinessDetails, GalleryPhoto, OpeningHours, Review,
                      Service, Throttle)
 from .views import GALLERY_FIELDS
 from .views import client_ip
@@ -152,11 +152,10 @@ def request_status(request, pk):
     return redirect(reverse("salon_admin:requests") + (f"?status={back}" if back in BookingRequest.Status.values else "") + f"#r{pk}")
 
 
-# ---------- Services, FAQs, reviews (shared list/edit logic) ----------
+# ---------- Services, reviews (shared list/edit logic) ----------
 
 KINDS = {
     "services": {"model": Service, "form": ServiceForm, "one": "service", "list": "salon_admin:services"},
-    "faqs": {"model": FAQ, "form": FAQForm, "one": "question", "list": "salon_admin:content"},
     "reviews": {"model": Review, "form": ReviewForm, "one": "review", "list": "salon_admin:content"},
     "photos": {"model": GalleryPhoto, "form": GalleryPhotoForm, "one": "photo", "list": "salon_admin:photos"},
 }
@@ -176,7 +175,7 @@ def services_list(request):
 @staff_required
 def content_list(request):
     return render_admin(request, "content.html", {
-        "faqs": FAQ.objects.all(), "reviews": Review.objects.all(),
+        "reviews": Review.objects.all(),
     }, "content")
 
 

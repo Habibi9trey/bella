@@ -11,7 +11,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods
 
 from .forms import BookingForm
-from .models import (FAQ, GALLERY_STYLES, BookingRequest, BusinessDetails, GalleryPhoto, OpeningHours, Review,
+from .models import (GALLERY_STYLES, BookingRequest, BusinessDetails, GalleryPhoto, OpeningHours, Review,
                      Service, Throttle)
 
 log = logging.getLogger(__name__)
@@ -30,8 +30,8 @@ def client_ip(request):
     return request.META.get("REMOTE_ADDR", "") or "unknown"
 
 
-def structured_data(biz, hours, services, faqs, gallery):
-    """JSON-LD for search engines: the salon, its price list, opening hours and FAQs.
+def structured_data(biz, hours, services, gallery):
+    """JSON-LD for search engines: the salon, its styles and opening hours.
     Placeholder values like [CITY] are left out so Google never shows them."""
     from .models import is_placeholder
 
@@ -60,20 +60,13 @@ def structured_data(biz, hours, services, faqs, gallery):
         salon["address"] = {"@type": "PostalAddress", **address}
         if biz.city_ready:
             salon["areaServed"] = {"@type": "City", "name": biz.city}
-    priced = [s for s in services if s.price_number]
-    if priced:
-        cheapest = min(priced, key=lambda s: float(s.price_number))
-        salon["priceRange"] = f"From {cheapest.price}"
     if services:
         salon["hasOfferCatalog"] = {
             "@type": "OfferCatalog",
-            "name": "Braiding styles and prices",
+            "name": "Braiding styles",
             "itemListElement": [
                 {"@type": "Offer",
-                 "itemOffered": {"@type": "Service", "name": s.name, "description": s.description},
-                 **({"priceSpecification": {"@type": "PriceSpecification", "minPrice": s.price_number,
-                                            "price": s.price_number, "priceCurrency": currency(s.price)}}
-                    if s.price_number else {})}
+                 "itemOffered": {"@type": "Service", "name": s.name, "description": s.description}}
                 for s in services
             ],
         }
@@ -91,24 +84,9 @@ def structured_data(biz, hours, services, faqs, gallery):
          "publisher": {"@id": base + "/#salon"}},
         salon,
     ]
-    answered = [f for f in faqs if not is_placeholder(f.answer) and not f.is_draft]
-    if answered:
-        graph.append({
-            "@type": "FAQPage",
-            "mainEntity": [{"@type": "Question", "name": f.question,
-                            "acceptedAnswer": {"@type": "Answer", "text": f.answer}} for f in answered],
-        })
     data = {"@context": "https://schema.org", "@graph": graph}
     # Escape "<" so the JSON can never close the <script> tag it sits in.
     return json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
-
-
-def currency(price):
-    """Best guess at the ISO currency code from the price text."""
-    for sign, code in [("£", "GBP"), ("€", "EUR"), ("$", "USD"), ("₦", "NGN"), ("GH₵", "GHS"), ("R", "ZAR")]:
-        if sign in price:
-            return code
-    return settings.DEFAULT_CURRENCY
 
 
 def page_context(request, form=None, thanks=None):
@@ -116,14 +94,12 @@ def page_context(request, form=None, thanks=None):
     hours = list(OpeningHours.objects.all())
     services = list(Service.objects.filter(is_visible=True))
     reviews = list(Review.objects.filter(is_visible=True))
-    faqs = list(FAQ.objects.filter(is_visible=True))
     # Only the fields the page needs: the image bytes stay in the database until requested.
     gallery = list(GalleryPhoto.objects.filter(is_visible=True).only(*GALLERY_FIELDS))
     used = {p.style for p in gallery}
     open_days = sorted(OpeningHours.open_weekdays())
     return {
         "services": services,
-        "faqs": faqs,
         "reviews": reviews,
         "hours": hours,
         "gallery": gallery,
@@ -133,9 +109,7 @@ def page_context(request, form=None, thanks=None):
         "min_date": BookingForm.earliest_date().isoformat(),
         "max_date": BookingForm.latest_date().isoformat(),
         "open_days": ",".join(str(d) for d in open_days),
-        "structured_data": structured_data(biz, hours, services, faqs, gallery),
-        "from_price": min((s for s in services if s.price_number), key=lambda s: float(s.price_number)).price
-        if any(s.price_number for s in services) else "",
+        "structured_data": structured_data(biz, hours, services, gallery),
         "site_url": settings.SITE_URL,
     }
 
